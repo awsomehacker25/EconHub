@@ -1,14 +1,26 @@
-import { GraduationCap, Search, Bell, User, Menu, Sun, Moon } from 'lucide-react';
+import { GraduationCap, Search, Bell, User, Menu, Sun, Moon, LogOut } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
+import { useAuth } from '../../contexts/AuthContext';
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { theme, setTheme } = useTheme();
+  const { user, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const isActive = (path: string) => location.pathname === path;
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate('/login');
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
+  };
 
   return (
     <header className="bg-card border-b border-border sticky top-0 z-50">
@@ -83,6 +95,13 @@ export function Header() {
               <User className="size-5 text-muted-foreground" />
             </button>
             <button
+              onClick={handleLogout}
+              className="hidden md:flex p-3 hover:bg-destructive/10 rounded-lg transition-colors items-center justify-center w-11 h-11 group"
+              title="Logout"
+            >
+              <LogOut className="size-5 text-muted-foreground group-hover:text-destructive" />
+            </button>
+            <button
               className="md:hidden p-2 hover:bg-muted rounded-lg transition-colors flex items-center justify-center"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
@@ -131,6 +150,16 @@ export function Header() {
               >
                 Community
               </Link>
+              <button
+                onClick={() => {
+                  handleLogout();
+                  setMobileMenuOpen(false);
+                }}
+                className="flex items-center gap-2 py-2 text-destructive hover:text-destructive/80 transition-colors text-left"
+              >
+                <LogOut className="size-4" />
+                Logout
+              </button>
             </nav>
           </div>
         )}
