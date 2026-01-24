@@ -92,3 +92,96 @@ export const getCoursesByCategory = async (category: string): Promise<Course[]> 
     throw error;
   }
 };
+
+export const getEnrolledUsersCount = async (courseId: string): Promise<number> => {
+  try {
+    const userProgressRef = ref(database, 'userProgress');
+    const snapshot = await get(userProgressRef);
+    
+    if (!snapshot.exists()) {
+      return 0;
+    }
+    
+    const allUserProgress = snapshot.val();
+    let count = 0;
+    
+    // Count users who have started this course
+    for (const userId in allUserProgress) {
+      if (allUserProgress[userId][courseId]) {
+        count++;
+      }
+    }
+    
+    return count;
+  } catch (error) {
+    console.error('Error fetching enrolled users count:', error);
+    return 0;
+  }
+};
+
+export const submitCourseRating = async (
+  courseId: string,
+  userId: string,
+  rating: number
+): Promise<void> => {
+  try {
+    // Get current course data
+    const course = await getCourseById(courseId);
+    if (!course) {
+      throw new Error('Course not found');
+    }
+
+    // Check if user has already rated this course
+    const userRatingRef = ref(database, `courseRatings/${courseId}/${userId}`);
+    const userRatingSnapshot = await get(userRatingRef);
+    
+    const isNewRating = !userRatingSnapshot.exists();
+    const oldRating = userRatingSnapshot.exists() ? userRatingSnapshot.val().rating : 0;
+
+    // Update user's rating
+    await set(userRatingRef, {
+      rating,
+      submittedAt: Date.now()
+    });
+
+    // Update course rating
+    const currentRating = course.rating || 0;
+    const currentRatingCount = course.ratingCount || 0;
+    
+    let newRating: number;
+    let newRatingCount: number;
+
+    if (isNewRating) {
+      // New rating
+      newRating = ((currentRating * currentRatingCount) + rating) / (currentRatingCount + 1);
+      newRatingCount = currentRatingCount + 1;
+    } else {
+      // Update existing rating
+      newRating = ((currentRating * currentRatingCount) - oldRating + rating) / currentRatingCount;
+      newRatingCount = currentRatingCount;
+    }
+
+    await updateCourse(courseId, {
+      rating: Math.round(newRating * 10) / 10, // Round to 1 decimal place
+      ratingCount: newRatingCount
+    });
+  } catch (error) {
+    console.error('Error submitting course rating:', error);
+    throw error;
+  }
+};
+
+export const getUserCourseRating = async (courseId: string, userId: string): Promise<number | null> => {
+  try {
+    const userRatingRef = ref(database, `courseRatings/${courseId}/${userId}`);
+    const snapshot = await get(userRatingRef);
+    
+    if (snapshot.exists()) {
+      return snapshot.val().rating;
+    }
+    return null;
+  } catch (error) {
+    console.error('Error fetching user course rating:', error);
+    throw error;
+  }
+};

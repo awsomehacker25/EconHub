@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { CourseCard } from '../components/CourseCard';
-import { getAllCourses } from '../../lib/courseService';
+import { getAllCourses, getEnrolledUsersCount } from '../../lib/courseService';
 import { getUserProgress } from '../../lib/progressService';
 import { useAuth } from '../../contexts/AuthContext';
 import { Course } from '../../lib/types';
@@ -48,19 +48,30 @@ export default function Courses() {
         setLoading(true);
         const coursesData = await getAllCourses();
         
+        // Get enrolled user counts for each course
+        const coursesWithEnrollment = await Promise.all(
+          coursesData.map(async (course) => {
+            const enrolledCount = await getEnrolledUsersCount(course.id);
+            return {
+              ...course,
+              enrolled: enrolledCount
+            };
+          })
+        );
+        
         // If user is logged in, get their progress
         if (currentUser) {
           const userProgress = await getUserProgress(currentUser.uid);
           
           // Merge progress with courses
-          const coursesWithProgress = coursesData.map(course => ({
+          const coursesWithProgress = coursesWithEnrollment.map(course => ({
             ...course,
             progress: userProgress[course.id]?.progress || 0
           }));
           
           setCourses(coursesWithProgress);
         } else {
-          setCourses(coursesData);
+          setCourses(coursesWithEnrollment);
         }
       } catch (error) {
         console.error('Error loading courses:', error);
@@ -138,7 +149,14 @@ export default function Courses() {
               <div className="text-sm text-muted-foreground">Students Enrolled</div>
             </div>
             <div className="bg-card border border-border rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-foreground">4.8</div>
+              <div className="text-2xl font-bold text-foreground">
+                {(() => {
+                  const coursesWithRatings = courses.filter(c => (c.ratingCount || 0) > 0);
+                  if (coursesWithRatings.length === 0) return '0.0';
+                  const avgRating = coursesWithRatings.reduce((sum, c) => sum + (c.rating || 0), 0) / coursesWithRatings.length;
+                  return avgRating.toFixed(1);
+                })()}
+              </div>
               <div className="text-sm text-muted-foreground">Average Rating</div>
             </div>
           </div>
@@ -158,53 +176,16 @@ export default function Courses() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredCourses.map((course) => (
-                <div 
-                  key={course.id} 
-                  className="bg-card border border-border rounded-lg p-6 hover:shadow-lg transition-shadow cursor-pointer"
-                  onClick={() => handleCourseClick(course.id)}
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div className={`p-3 rounded-lg ${course.color}`}>
-                      {iconMap[course.icon] || <BookOpen className="size-6" />}
-                    </div>
-                    <div className="text-right">
-                      <div className="text-sm text-muted-foreground">{course.level}</div>
-                      <div className="text-xs text-muted-foreground">{course.duration}</div>
-                    </div>
-                  </div>
-
-                  <h3 className="text-lg font-semibold mb-2 text-foreground">{course.title}</h3>
-                  <p className="text-sm text-muted-foreground mb-4">{course.description}</p>
-
-                  <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
-                    <span>{course.lessonCount} lessons</span>
-                    <span>{course.enrolled.toLocaleString()} enrolled</span>
-                  </div>
-
-                  {course.progress && course.progress > 0 && (
-                    <div className="mb-4">
-                      <div className="flex justify-between text-sm mb-1">
-                        <span className="text-muted-foreground">Progress</span>
-                        <span className="text-foreground">{course.progress}%</span>
-                      </div>
-                      <div className="w-full bg-muted rounded-full h-2">
-                        <div
-                          className="bg-primary h-2 rounded-full"
-                          style={{ width: `${course.progress}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                  )}
-
-                  <button 
-                    className="w-full px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleCourseClick(course.id);
-                    }}
-                  >
-                    {course.progress && course.progress > 0 ? 'Continue Learning' : 'Start Course'}
-                  </button>
+                <div key={course.id} onClick={() => handleCourseClick(course.id)}>
+                  <CourseCard
+                    title={course.title}
+                    description={course.description}
+                    icon={iconMap[course.icon] || <BookOpen className="size-6" />}
+                    progress={course.progress}
+                    lessonCount={course.lessonCount}
+                    color={course.color}
+                    rating={course.rating}
+                  />
                 </div>
               ))}
             </div>

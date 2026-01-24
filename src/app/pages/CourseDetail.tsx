@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Header } from '../components/Header';
-import { getCourseById } from '../../lib/courseService';
+import Quiz from '../components/Quiz';
+import { getCourseById, submitCourseRating, getUserCourseRating } from '../../lib/courseService';
 import { getCourseProgress, startCourse, completeLesson, updateCurrentLesson } from '../../lib/progressService';
 import { useAuth } from '../../contexts/AuthContext';
 import { Course, Lesson } from '../../lib/types';
+import { StarRating } from '../components/ui/star-rating';
 import {
   ArrowLeft,
   PlayCircle,
@@ -26,6 +28,9 @@ export default function CourseDetail() {
   const [currentLesson, setCurrentLesson] = useState<Lesson | null>(null);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [progress, setProgress] = useState(0);
+  const [quizCompleted, setQuizCompleted] = useState(false);
+  const [quizScore, setQuizScore] = useState(0);
+  const [userRating, setUserRating] = useState<number | null>(null);
 
   useEffect(() => {
     const loadCourse = async () => {
@@ -65,6 +70,10 @@ export default function CourseDetail() {
           } else {
             setCurrentLesson(courseData.lessons[0]);
           }
+
+          // Load user's rating for this course
+          const existingRating = await getUserCourseRating(courseId, currentUser.uid);
+          setUserRating(existingRating);
         } else {
           setCurrentLesson(courseData.lessons[0]);
         }
@@ -80,14 +89,31 @@ export default function CourseDetail() {
 
   const handleSelectLesson = async (lesson: Lesson) => {
     setCurrentLesson(lesson);
+    setQuizCompleted(false);
+    setQuizScore(0);
     
     if (currentUser && courseId) {
       await updateCurrentLesson(currentUser.uid, courseId, lesson.id);
     }
   };
 
+  const handleQuizComplete = (score: number, totalQuestions: number) => {
+    setQuizScore(score);
+    setQuizCompleted(true);
+  };
+
+  const handleQuizReset = () => {
+    setQuizCompleted(false);
+    setQuizScore(0);
+  };
+
   const handleCompleteLesson = async () => {
     if (!currentUser || !courseId || !currentLesson || !course) return;
+
+    // Require quiz completion before marking lesson as complete
+    if (currentLesson.quiz && !quizCompleted) {
+      return; // Don't allow completion without quiz
+    }
 
     try {
       await completeLesson(currentUser.uid, courseId, currentLesson.id, course.lessons.length);
@@ -101,6 +127,10 @@ export default function CourseDetail() {
         const newProgress = Math.round((newCompletedLessons.length / course.lessons.length) * 100);
         setProgress(newProgress);
       }
+      
+      // Reset quiz state for next lesson
+      setQuizCompleted(false);
+      setQuizScore(0);
       
       // Move to next lesson
       const currentIndex = course.lessons.findIndex(l => l.id === currentLesson.id);
@@ -116,6 +146,23 @@ export default function CourseDetail() {
 
   const isLessonCompleted = (lessonId: string) => {
     return completedLessons.includes(lessonId);
+  };
+
+  const handleRatingSubmit = async (rating: number) => {
+    if (!currentUser || !courseId) return;
+
+    try {
+      await submitCourseRating(courseId, currentUser.uid, rating);
+      setUserRating(rating);
+      
+      // Update the course data to reflect the new rating
+      const updatedCourse = await getCourseById(courseId);
+      if (updatedCourse) {
+        setCourse(updatedCourse);
+      }
+    } catch (error) {
+      console.error('Error submitting rating:', error);
+    }
   };
 
   if (loading) {
@@ -173,8 +220,13 @@ export default function CourseDetail() {
                   <Clock className="size-4 text-muted-foreground" />
                   <span>{course.duration}</span>
                 </div>
-                <div className="px-3 py-1 bg-muted rounded-full text-foreground">
-                  {course.level}
+                <div className="flex items-center gap-2">
+                  <StarRating
+                    rating={course.rating || 0}
+                    readonly
+                    size="sm"
+                    showValue
+                  />
                 </div>
               </div>
             </div>
@@ -305,6 +357,23 @@ export default function CourseDetail() {
                   </div>
                 </div>
 
+                {/* Quiz Section */}
+                {currentLesson.quiz && (
+                  <div className="mb-8">
+                    <div className="bg-card border border-border rounded-lg p-6">
+                      <h3 className="text-lg font-semibold mb-4 text-foreground">Lesson Quiz</h3>
+                      <p className="text-muted-foreground mb-4">
+                        Complete the quiz to mark this lesson as finished. You need to answer all questions.
+                      </p>
+                      <Quiz
+                        quiz={currentLesson.quiz}
+                        onComplete={handleQuizComplete}
+                        onReset={handleQuizReset}
+                      />
+                    </div>
+                  </div>
+                )}
+
                 {/* Action Buttons */}
                 <div className="flex items-center justify-between pt-6 border-t border-border">
                   <button
@@ -323,7 +392,8 @@ export default function CourseDetail() {
                   {!isLessonCompleted(currentLesson.id) ? (
                     <button
                       onClick={handleCompleteLesson}
-                      className="flex items-center gap-2 px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+                      disabled={currentLesson.quiz && !quizCompleted}
+                      className="flex items-center gap-2 px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <CheckCircle className="size-4" />
                       <span>Mark as Complete</span>
@@ -352,9 +422,23 @@ export default function CourseDetail() {
                     <h3 className="text-xl font-semibold text-green-900 mb-2">
                       Congratulations! Course Completed!
                     </h3>
-                    <p className="text-green-700">
+                    <p className="text-green-700 mb-4">
                       You've successfully completed all lessons in this course.
                     </p>
+                    <div className="flex flex-col items-center gap-2">
+                      <p className="text-sm text-green-700">How would you rate this course?</p>
+                      <StarRating
+                        rating={userRating || 0}
+                        onRatingChange={handleRatingSubmit}
+                        readonly={userRating !== null}
+                        size="lg"
+                      />
+                      {userRating && (
+                        <p className="text-sm text-green-600 mt-2">
+                          Thank you for your rating!
+                        </p>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>

@@ -1,4 +1,5 @@
 import { ChevronRight, Award } from 'lucide-react';
+import { StarRating } from './ui/star-rating';
 
 interface CourseCardProps {
   title: string;
@@ -7,9 +8,10 @@ interface CourseCardProps {
   progress?: number;
   lessonCount: number;
   color: string;
+  rating?: number;
 }
 
-export function CourseCard({ title, description, icon, progress, lessonCount, color }: CourseCardProps) {
+export function CourseCard({ title, description, icon, progress, lessonCount, color, rating }: CourseCardProps) {
   return (
     <div className="bg-card border border-border rounded-xl p-6 hover:shadow-lg transition-all hover:border-primary/30 group">
       <div className="flex items-start justify-between mb-4">
@@ -25,7 +27,13 @@ export function CourseCard({ title, description, icon, progress, lessonCount, co
       </div>
       
       <h3 className="mb-2 text-foreground">{title}</h3>
-      <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{description}</p>
+      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{description}</p>
+      
+      {rating !== undefined && (
+        <div className="mb-3">
+          <StarRating rating={rating} readonly size="sm" showValue />
+        </div>
+      )}
       
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">{lessonCount} lessons</span>

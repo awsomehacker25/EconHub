@@ -1,5 +1,19 @@
 // Database types for courses and user progress
 
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctAnswer: number; // index of correct option
+  explanation: string;
+}
+
+export interface Quiz {
+  id: string;
+  title: string;
+  questions: QuizQuestion[];
+}
+
 export interface Lesson {
   id: string;
   title: string;
@@ -9,6 +23,7 @@ export interface Lesson {
   content: string;
   order: number;
   completed?: boolean;
+  quiz?: Quiz;
 }
 
 export interface Course {
@@ -26,6 +41,8 @@ export interface Course {
   createdAt: number;
   updatedAt: number;
   progress?: number; // User's progress for this course (0-100)
+  rating?: number; // Average rating (0-5)
+  ratingCount?: number; // Number of ratings
 }
 
 export interface UserProgress {
