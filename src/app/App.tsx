@@ -1,15 +1,20 @@
 import { Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import Courses from './pages/Courses';
+import CourseDetail from './pages/CourseDetail';
 import Resources from './pages/Resources';
 import Community from './pages/Community';
 import Login from './pages/Login';
+import AdminSeedDB from './pages/AdminSeedDB';
+import AdminDashboard from './pages/AdminDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/admin/seed" element={<AdminSeedDB />} />
+      <Route path="/admin/dashboard" element={<AdminDashboard />} />
       <Route
         path="/"
         element={
@@ -23,6 +28,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <Courses />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/course/:courseId"
+        element={
+          <ProtectedRoute>
+            <CourseDetail />
           </ProtectedRoute>
         }
       />

@@ -1,9 +1,12 @@
+import { useState, useEffect } from 'react';
 import { Header } from '../components/Header';
 import { CourseCard } from '../components/CourseCard';
 import { ResourceCard } from '../components/ResourceCard';
 import { QuickActions } from '../components/QuickActions';
 import { StatCard } from '../components/StatCard';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { getOverallProgress } from '../../lib/progressService';
 import {
   TrendingUp,
   Calculator,
@@ -19,6 +22,28 @@ import {
 } from 'lucide-react';
 
 export default function Home() {
+  const { user: currentUser } = useAuth();
+  const [stats, setStats] = useState({
+    totalCourses: 0,
+    coursesInProgress: 0,
+    coursesCompleted: 0,
+    averageProgress: 0
+  });
+
+  useEffect(() => {
+    const loadStats = async () => {
+      if (currentUser) {
+        try {
+          const progressStats = await getOverallProgress(currentUser.uid);
+          setStats(progressStats);
+        } catch (error) {
+          console.error('Error loading stats:', error);
+        }
+      }
+    };
+
+    loadStats();
+  }, [currentUser]);
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -49,17 +74,17 @@ export default function Home() {
         <section className="mb-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <StatCard
-              title="Courses Completed"
-              value="12"
-              change="+3 this month"
+              title="Courses Enrolled"
+              value={stats.totalCourses.toString()}
+              change={`${stats.coursesInProgress} in progress`}
               changeType="positive"
               icon={<GraduationCap className="size-5" />}
               iconColor="bg-blue-50 text-blue-600"
             />
             <StatCard
-              title="Study Hours"
-              value="48h"
-              change="+12h this week"
+              title="Courses Completed"
+              value={stats.coursesCompleted.toString()}
+              change={`${stats.averageProgress}% avg progress`}
               changeType="positive"
               icon={<BookOpen className="size-5" />}
               iconColor="bg-green-50 text-green-600"
@@ -74,7 +99,7 @@ export default function Home() {
             />
             <StatCard
               title="Achievements"
-              value="24"
+              value={stats.coursesCompleted.toString()}
               change="+2 new badges"
               changeType="positive"
               icon={<Award className="size-5" />}
