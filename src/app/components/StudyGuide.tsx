@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, Download, Printer, ChevronDown, ChevronUp } from 'lucide-react';
+import jsPDF from 'jspdf';
 
 interface StudyNote {
   title: string;
@@ -39,8 +40,108 @@ export default function StudyGuide({ title, description, sections, onBack }: Stu
     setExpandedSections(new Set());
   };
 
+  const handlePrint = () => {
+    // Temporarily expand all sections for printing
+    const originalExpanded = new Set(expandedSections);
+    setExpandedSections(new Set(sections.map((_, i) => i)));
+    
+    // Wait for state update and DOM rendering
+    setTimeout(() => {
+      window.print();
+      
+      // Restore original state after printing
+      setTimeout(() => {
+        setExpandedSections(originalExpanded);
+      }, 100);
+    }, 100);
+  };
+
+  const handleDownloadPDF = async () => {
+    const pdf = new jsPDF();
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const margin = 20;
+    const maxWidth = pageWidth - 2 * margin;
+    let yPosition = margin;
+
+    // Helper function to add text with word wrapping
+    const addText = (text: string, fontSize: number = 12, fontWeight: 'normal' | 'bold' = 'normal', indent: number = 0) => {
+      pdf.setFontSize(fontSize);
+      pdf.setFont('helvetica', fontWeight);
+      
+      const lines = pdf.splitTextToSize(text, maxWidth - indent);
+      
+      lines.forEach((line: string) => {
+        if (yPosition > pageHeight - margin) {
+          pdf.addPage();
+          yPosition = margin;
+        }
+        pdf.text(line, margin + indent, yPosition);
+        yPosition += fontSize * 0.4; // Line height
+      });
+      
+      yPosition += 5; // Extra space after paragraph
+    };
+
+    // Title
+    addText(title, 20, 'bold');
+    yPosition += 10;
+
+    // Description
+    addText(description, 12);
+    yPosition += 10;
+
+    // Table of Contents
+    addText('Table of Contents', 16, 'bold');
+    yPosition += 5;
+    
+    sections.forEach((section, index) => {
+      const tocText = `${index + 1}. ${section.title} (${section.notes.length} ${section.notes.length === 1 ? 'topic' : 'topics'})`;
+      addText(tocText, 11, 'normal', 10);
+    });
+    
+    yPosition += 10;
+
+    // Content
+    sections.forEach((section, index) => {
+      // Section header
+      if (yPosition > pageHeight - margin - 30) {
+        pdf.addPage();
+        yPosition = margin;
+      }
+      
+      addText(`${index + 1}. ${section.title}`, 16, 'bold');
+      yPosition += 5;
+
+      // Section content
+      section.notes.forEach((note) => {
+        if (yPosition > pageHeight - margin - 20) {
+          pdf.addPage();
+          yPosition = margin;
+        }
+        
+        // Note title
+        addText(note.title, 14, 'bold', 10);
+        
+        // Note content
+        const contentLines = note.content.split('\n');
+        contentLines.forEach(line => {
+          if (line.trim()) {
+            addText(line.trim(), 11, 'normal', 15);
+          }
+        });
+        
+        yPosition += 5; // Space between notes
+      });
+      
+      yPosition += 10; // Space between sections
+    });
+
+    pdf.save(`${title.replace(/\s+/g, '_')}_Study_Guide.pdf`);
+  };
+
   return (
-    <div className="max-w-5xl mx-auto">
+    <div className="max-w-5xl mx-auto study-guide-content">
       {/* Header */}
       <div className="bg-card border border-border rounded-xl p-6 mb-6">
         <div className="flex items-start justify-between mb-4">
@@ -51,7 +152,7 @@ export default function StudyGuide({ title, description, sections, onBack }: Stu
           <BookOpen className="size-10 text-primary flex-shrink-0" />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 no-print">
           <button
             onClick={expandAll}
             className="px-4 py-2 border border-border rounded-lg hover:bg-accent transition-colors text-sm flex items-center gap-2"
@@ -67,12 +168,14 @@ export default function StudyGuide({ title, description, sections, onBack }: Stu
             Collapse All
           </button>
           <button
+            onClick={handlePrint}
             className="px-4 py-2 border border-border rounded-lg hover:bg-accent transition-colors text-sm flex items-center gap-2 ml-auto"
           >
             <Printer className="size-4" />
             Print
           </button>
           <button
+            onClick={handleDownloadPDF}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm flex items-center gap-2"
           >
             <Download className="size-4" />
@@ -154,7 +257,7 @@ export default function StudyGuide({ title, description, sections, onBack }: Stu
       </div>
 
       {onBack && (
-        <div className="text-center mt-6">
+        <div className="text-center mt-6 no-print">
           <button
             onClick={onBack}
             className="px-6 py-2 border border-border rounded-lg hover:bg-accent transition-colors"
