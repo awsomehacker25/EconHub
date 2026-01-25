@@ -21,9 +21,7 @@ const coursesData: Omit<Course, 'id' | 'createdAt' | 'updatedAt'>[] = [
         title: "Introduction to Microeconomics",
         description: "Learn the fundamental concepts of microeconomics and consumer choice theory.",
         duration: 45,
-        content: `# Introduction to Microeconomics
-
-Microeconomics is the study of how individuals and firms make decisions regarding the allocation of scarce resources. It examines how consumers make choices about what to buy, how firms decide what to produce, and how markets coordinate these decisions through the price system.
+        content: `Microeconomics is the study of how individuals and firms make decisions regarding the allocation of scarce resources. It examines how consumers make choices about what to buy, how firms decide what to produce, and how markets coordinate these decisions through the price system.
 
 At its core, microeconomics explores the behavior of individual economic agents. Consumers face budget constraints and must make trade-offs between different goods and services. Firms aim to maximize profits by choosing optimal combinations of inputs and outputs. Markets serve as the mechanism that brings these decisions together, determining prices and quantities through the interaction of supply and demand.
 
@@ -64,9 +62,7 @@ Microeconomics provides the foundation for understanding how individual choices 
         title: "Supply and Demand",
         description: "Understand the forces that determine prices and quantities in markets.",
         duration: 50,
-        content: `# Supply and Demand
-
-The supply and demand model is the cornerstone of market economics, explaining how prices and quantities are determined in competitive markets. Demand represents the willingness and ability of consumers to purchase goods and services at different prices. Supply represents the willingness and ability of producers to offer goods and services at different prices.
+        content: `The supply and demand model is the cornerstone of market economics, explaining how prices and quantities are determined in competitive markets. Demand represents the willingness and ability of consumers to purchase goods and services at different prices. Supply represents the willingness and ability of producers to offer goods and services at different prices.
 
 Demand curves slope downward because as prices fall, consumers are willing to buy more of a good, holding other factors constant. This relationship is captured by the law of demand. Several factors can shift the demand curve, including changes in consumer income, prices of related goods, consumer tastes, expectations, and the number of buyers in the market.
 
@@ -116,9 +112,7 @@ Understanding supply and demand is crucial for analyzing how markets respond to 
         title: "Market Equilibrium",
         description: "Analyze how markets reach equilibrium and respond to changes.",
         duration: 40,
-        content: `# Market Equilibrium
-
-Market equilibrium represents the point where the forces of supply and demand balance, resulting in a stable price and quantity. At equilibrium, the quantity that consumers want to buy exactly matches the quantity that producers want to sell. This balance occurs without any external intervention and represents the most efficient allocation of resources in a competitive market.
+        content: `Market equilibrium represents the point where the forces of supply and demand balance, resulting in a stable price and quantity. At equilibrium, the quantity that consumers want to buy exactly matches the quantity that producers want to sell. This balance occurs without any external intervention and represents the most efficient allocation of resources in a competitive market.
 
 When markets are not in equilibrium, they experience either shortages or surpluses. A shortage occurs when quantity demanded exceeds quantity supplied at the current price, creating upward pressure on prices. Consumers compete for the limited supply, and prices rise until the market reaches equilibrium. Conversely, a surplus occurs when quantity supplied exceeds quantity demanded, putting downward pressure on prices as producers compete to sell their excess inventory.
 
@@ -159,9 +153,7 @@ Equilibrium analysis helps economists understand how markets respond to various 
         title: "Elasticity",
         description: "Measure how responsive quantity demanded or supplied is to price changes.",
         duration: 55,
-        content: `# Elasticity
-
-Elasticity measures how responsive one economic variable is to changes in another. Price elasticity of demand measures how much quantity demanded changes when price changes. Price elasticity of supply measures how much quantity supplied changes when price changes. Income elasticity shows how quantity demanded responds to changes in consumer income.
+        content: `Elasticity measures how responsive one economic variable is to changes in another. Price elasticity of demand measures how much quantity demanded changes when price changes. Price elasticity of supply measures how much quantity supplied changes when price changes. Income elasticity shows how quantity demanded responds to changes in consumer income.
 
 The price elasticity of demand is calculated as the percentage change in quantity demanded divided by the percentage change in price. If elasticity is greater than 1, demand is elastic; if less than 1, demand is inelastic; if exactly 1, demand is unit elastic. Elastic goods have more substitutes and are more responsive to price changes.
 
@@ -204,9 +196,7 @@ Understanding elasticity is crucial for business pricing decisions and governmen
         title: "Consumer Theory",
         description: "Explore how consumers make choices and maximize utility.",
         duration: 60,
-        content: `# Consumer Theory
-
-Consumer theory explains how individuals make choices to maximize their satisfaction or utility given limited budgets. The basic model assumes consumers have preferences that can be represented by a utility function, and they face budget constraints that limit their consumption possibilities.
+        content: `Consumer theory explains how individuals make choices to maximize their satisfaction or utility given limited budgets. The basic model assumes consumers have preferences that can be represented by a utility function, and they face budget constraints that limit their consumption possibilities.
 
 The budget constraint shows all combinations of goods that a consumer can afford at given prices and income. It creates a boundary between affordable and unaffordable consumption bundles. The slope of the budget constraint equals the negative ratio of prices.
 
@@ -266,9 +256,7 @@ Consumer theory provides the foundation for understanding demand curves and mark
         title: "Introduction to Macroeconomics",
         description: "Overview of macroeconomic concepts and the circular flow of income.",
         duration: 45,
-        content: `# Introduction to Macroeconomics
-
-Macroeconomics studies the economy as a whole, focusing on aggregate economic variables and their relationships. While microeconomics examines individual markets and decision-making, macroeconomics looks at the big picture: national output, employment, inflation, and economic growth.
+        content: `Macroeconomics studies the economy as a whole, focusing on aggregate economic variables and their relationships. While microeconomics examines individual markets and decision-making, macroeconomics looks at the big picture: national output, employment, inflation, and economic growth.
 
 Key macroeconomic variables include Gross Domestic Product (GDP), which measures the total value of all final goods and services produced within a country's borders in a specific time period. Unemployment rate tracks the percentage of the labor force actively seeking work but unable to find it. Inflation measures the rate at which the general level of prices rises, eroding purchasing power.
 
@@ -309,9 +297,7 @@ Macroeconomic goals typically include economic growth, price stability, full emp
         title: "Measuring Economic Performance",
         description: "Learn about GDP, GNP, and other measures of economic output.",
         duration: 50,
-        content: `# Measuring Economic Performance
-
-Gross Domestic Product (GDP) is the most comprehensive measure of economic activity, representing the total value of all final goods and services produced within a country's borders in a specific time period. GDP can be measured using three approaches: the expenditure approach (total spending), the income approach (total income), and the value-added approach (sum of value added at each stage of production).
+        content: `Gross Domestic Product (GDP) is the most comprehensive measure of economic activity, representing the total value of all final goods and services produced within a country's borders in a specific time period. GDP can be measured using three approaches: the expenditure approach (total spending), the income approach (total income), and the value-added approach (sum of value added at each stage of production).
 
 The expenditure approach calculates GDP as the sum of consumption, investment, government spending, and net exports (GDP = C + I + G + NX). Consumption includes household spending on goods and services. Investment includes business spending on capital goods and inventory changes. Government spending covers all government purchases. Net exports account for the difference between exports and imports.
 
@@ -352,9 +338,7 @@ Limitations of GDP include its failure to account for non-market activities, env
         title: "Inflation and Unemployment",
         description: "Understand the causes and consequences of inflation and unemployment.",
         duration: 55,
-        content: `# Inflation and Unemployment
-
-Inflation represents the sustained increase in the general price level of goods and services in an economy over time. It erodes purchasing power and creates uncertainty. Deflation, the opposite of inflation, occurs when prices fall persistently. The Consumer Price Index (CPI) and Producer Price Index (PPI) are commonly used to measure inflation.
+        content: `Inflation represents the sustained increase in the general price level of goods and services in an economy over time. It erodes purchasing power and creates uncertainty. Deflation, the opposite of inflation, occurs when prices fall persistently. The Consumer Price Index (CPI) and Producer Price Index (PPI) are commonly used to measure inflation.
 
 Demand-pull inflation occurs when aggregate demand grows faster than aggregate supply, often during economic booms. Cost-push inflation results from increases in production costs, such as rising wages or raw material prices. Built-in inflation, or wage-price spiral, happens when workers demand higher wages to keep up with rising prices.
 
@@ -397,9 +381,7 @@ Both inflation and unemployment have significant economic and social costs. Mode
         title: "Fiscal Policy",
         description: "Learn about government spending and taxation policies.",
         duration: 50,
-        content: `# Fiscal Policy
-
-Fiscal policy refers to the use of government spending and taxation to influence economic activity. Expansionary fiscal policy increases aggregate demand through higher government spending or lower taxes, while contractionary fiscal policy reduces aggregate demand through lower spending or higher taxes.
+        content: `Fiscal policy refers to the use of government spending and taxation to influence economic activity. Expansionary fiscal policy increases aggregate demand through higher government spending or lower taxes, while contractionary fiscal policy reduces aggregate demand through lower spending or higher taxes.
 
 Government spending includes purchases of goods and services, transfer payments, and interest on the national debt. Transfer payments, such as unemployment benefits and Social Security, redistribute income but do not directly increase aggregate demand. Automatic stabilizers, like progressive taxation and unemployment insurance, automatically adjust fiscal policy in response to economic conditions.
 
@@ -442,9 +424,7 @@ Fiscal policy faces challenges including recognition lags, implementation lags, 
         title: "Monetary Policy",
         description: "Understand how central banks control money supply and interest rates.",
         duration: 55,
-        content: `# Monetary Policy
-
-Monetary policy involves the actions of a central bank to control the money supply and interest rates to achieve macroeconomic objectives. The primary goals are price stability, full employment, and economic growth. Central banks use various tools to implement monetary policy, including open market operations, discount rate changes, and reserve requirements.
+        content: `Monetary policy involves the actions of a central bank to control the money supply and interest rates to achieve macroeconomic objectives. The primary goals are price stability, full employment, and economic growth. Central banks use various tools to implement monetary policy, including open market operations, discount rate changes, and reserve requirements.
 
 Open market operations are the most frequently used tool, involving the buying and selling of government securities. When the central bank buys securities, it increases the money supply and lowers interest rates. Selling securities has the opposite effect. The federal funds rate, the interest rate at which banks lend to each other, serves as the primary policy target.
 
@@ -502,9 +482,7 @@ Central bank independence is crucial for effective monetary policy. Independent 
         title: "Introduction to Econometrics",
         description: "Learn the basics of statistical analysis in economics.",
         duration: 60,
-        content: `# Introduction to Econometrics
-
-Econometrics combines economic theory, mathematics, and statistical methods to analyze economic data and test economic hypotheses. It provides the tools economists use to quantify relationships, test theories, and make predictions about economic behavior.
+        content: `Econometrics combines economic theory, mathematics, and statistical methods to analyze economic data and test economic hypotheses. It provides the tools economists use to quantify relationships, test theories, and make predictions about economic behavior.
 
 The field emerged from the need to test economic theories with real-world data. Early economists like Irving Fisher and Ragnar Frisch developed statistical methods to analyze economic relationships. Modern econometrics uses sophisticated mathematical and computational techniques to handle complex economic problems.
 
@@ -545,9 +523,7 @@ Econometrics plays a crucial role in policy analysis, business forecasting, and 
         title: "Simple Linear Regression",
         description: "Understand the fundamentals of regression analysis.",
         duration: 65,
-        content: `# Simple Linear Regression
-
-Simple linear regression models the relationship between two variables: a dependent variable (Y) and an independent variable (X). The model assumes a linear relationship: Y = β₀ + β₁X + ε, where β₀ is the intercept, β₁ is the slope coefficient, and ε is the error term.
+        content: `Simple linear regression models the relationship between two variables: a dependent variable (Y) and an independent variable (X). The model assumes a linear relationship: Y = β₀ + β₁X + ε, where β₀ is the intercept, β₁ is the slope coefficient, and ε is the error term.
 
 The slope coefficient β₁ measures how much Y changes when X increases by one unit. A positive β₁ indicates a positive relationship, while a negative β₁ indicates an inverse relationship. The intercept β₀ represents the value of Y when X equals zero.
 
@@ -590,9 +566,7 @@ Regression analysis helps economists understand relationships like how education
         title: "Multiple Regression Analysis",
         description: "Learn to analyze relationships between multiple variables.",
         duration: 70,
-        content: `# Multiple Regression Analysis
-
-Multiple regression extends simple linear regression to include multiple independent variables. The model takes the form: Y = β₀ + β₁X₁ + β₂X₂ + ... + βₖXₖ + ε. This allows economists to control for confounding factors and isolate the effect of specific variables.
+        content: `Multiple regression extends simple linear regression to include multiple independent variables. The model takes the form: Y = β₀ + β₁X₁ + β₂X₂ + ... + βₖXₖ + ε. This allows economists to control for confounding factors and isolate the effect of specific variables.
 
 The interpretation of coefficients changes in multiple regression. Each βᵢ represents the effect of Xᵢ on Y, holding all other variables constant. This ceteris paribus interpretation is crucial for policy analysis and causal inference.
 
@@ -637,9 +611,7 @@ Multiple regression enables sophisticated economic analysis, such as estimating 
         title: "Time Series Analysis",
         description: "Analyze economic data over time and handle autocorrelation.",
         duration: 75,
-        content: `# Time Series Analysis
-
-Time series data consists of observations collected at regular intervals over time. Economic examples include GDP, inflation rates, stock prices, and unemployment data. Time series analysis accounts for temporal dependencies that violate standard regression assumptions.
+        content: `Time series data consists of observations collected at regular intervals over time. Economic examples include GDP, inflation rates, stock prices, and unemployment data. Time series analysis accounts for temporal dependencies that violate standard regression assumptions.
 
 Autocorrelation occurs when error terms are correlated over time, violating the independence assumption. This leads to inefficient estimates and unreliable standard errors. The Durbin-Watson test detects autocorrelation, while Newey-West standard errors provide robust inference.
 
@@ -684,9 +656,7 @@ Time series methods are essential for economic forecasting, policy analysis, and
         title: "Econometric Applications",
         description: "Apply econometric methods to real economic problems.",
         duration: 80,
-        content: `# Econometric Applications
-
-Econometric methods are applied to diverse economic problems, from estimating demand curves to evaluating policy interventions. Instrumental variables address endogeneity, where explanatory variables are correlated with error terms. Natural experiments and quasi-experimental designs help establish causality.
+        content: `Econometric methods are applied to diverse economic problems, from estimating demand curves to evaluating policy interventions. Instrumental variables address endogeneity, where explanatory variables are correlated with error terms. Natural experiments and quasi-experimental designs help establish causality.
 
 Difference-in-differences compares changes over time between treatment and control groups. Regression discontinuity exploits sharp changes in treatment assignment. These methods help economists estimate causal effects in observational data.
 
@@ -744,9 +714,7 @@ Econometric applications extend to macroeconomics, finance, labor economics, and
         title: "Comparative Advantage",
         description: "Understand why countries trade and the benefits of specialization.",
         duration: 45,
-        content: `# Comparative Advantage
-
-Comparative advantage explains why countries engage in international trade even when one country can produce all goods more efficiently than another. Developed by David Ricardo, this principle shows that trade can benefit all parties by allowing specialization according to relative efficiencies.
+        content: `Comparative advantage explains why countries engage in international trade even when one country can produce all goods more efficiently than another. Developed by David Ricardo, this principle shows that trade can benefit all parties by allowing specialization according to relative efficiencies.
 
 Absolute advantage occurs when a country can produce a good using fewer resources than another country. Comparative advantage exists when a country can produce a good at a lower opportunity cost. Even if one country has absolute advantage in both goods, both countries can benefit from trade by specializing in their comparative advantage.
 
@@ -789,9 +757,7 @@ Comparative advantage provides the foundation for understanding international tr
         title: "Trade Policies and Tariffs",
         description: "Examine the effects of trade barriers and protectionism.",
         duration: 50,
-        content: `# Trade Policies and Tariffs
-
-Trade policies influence the flow of goods and services across borders. Tariffs are taxes on imported goods that increase their price and reduce import quantities. While tariffs generate revenue for governments, they create economic costs by distorting market prices and reducing efficiency.
+        content: `Trade policies influence the flow of goods and services across borders. Tariffs are taxes on imported goods that increase their price and reduce import quantities. While tariffs generate revenue for governments, they create economic costs by distorting market prices and reducing efficiency.
 
 The effects of tariffs include higher prices for consumers, reduced competition for domestic producers, and potential job losses in import-competing industries. However, tariffs also create winners: protected domestic industries gain market share, and governments collect tariff revenue.
 
@@ -834,9 +800,7 @@ The debate over trade policy centers on balancing the benefits of free trade aga
         title: "Exchange Rates and Balance of Payments",
         description: "Learn about foreign exchange markets and international payments.",
         duration: 55,
-        content: `# Exchange Rates and Balance of Payments
-
-Exchange rates determine the value of one currency in terms of another. A floating exchange rate is determined by market forces of supply and demand in foreign exchange markets. A fixed exchange rate is pegged to another currency or basket of currencies.
+        content: `Exchange rates determine the value of one currency in terms of another. A floating exchange rate is determined by market forces of supply and demand in foreign exchange markets. A fixed exchange rate is pegged to another currency or basket of currencies.
 
 The balance of payments records all economic transactions between a country and the rest of the world. The current account includes trade in goods and services, income flows, and transfers. The capital account records investment flows. The financial account tracks changes in ownership of assets.
 
@@ -879,9 +843,7 @@ Exchange rate volatility affects international trade and investment. Fixed excha
         title: "International Trade Theory",
         description: "Explore modern theories of international trade and factor endowments.",
         duration: 60,
-        content: `# International Trade Theory
-
-The Heckscher-Ohlin model explains trade patterns based on factor endowments. Countries export goods that intensively use their abundant factors and import goods that use their scarce factors. A labor-abundant country will export labor-intensive goods and import capital-intensive goods.
+        content: `The Heckscher-Ohlin model explains trade patterns based on factor endowments. Countries export goods that intensively use their abundant factors and import goods that use their scarce factors. A labor-abundant country will export labor-intensive goods and import capital-intensive goods.
 
 The Stolper-Samuelson theorem shows how trade affects factor prices. Trade benefits the abundant factor and hurts the scarce factor. In a labor-abundant country, wages rise and capital returns fall with trade liberalization.
 
@@ -924,9 +886,7 @@ Trade theories have evolved from simple comparative advantage to complex models 
         title: "Globalization and Trade Issues",
         description: "Examine contemporary issues in international trade and globalization.",
         duration: 65,
-        content: `# Globalization and Trade Issues
-
-Globalization has transformed international economic relationships through increased trade, capital flows, and technology transfer. While globalization has lifted millions out of poverty, it has also created challenges including income inequality, job displacement, and environmental concerns.
+        content: `Globalization has transformed international economic relationships through increased trade, capital flows, and technology transfer. While globalization has lifted millions out of poverty, it has also created challenges including income inequality, job displacement, and environmental concerns.
 
 Offshoring and outsourcing have become major features of global production. Multinational corporations locate different stages of production in different countries to minimize costs. This has created global value chains that span multiple countries.
 
@@ -986,9 +946,7 @@ The future of globalization faces challenges from protectionist movements, digit
         title: "Economic Growth Theory",
         description: "Learn about the determinants of long-run economic growth.",
         duration: 60,
-        content: `# Economic Growth Theory
-
-Economic growth represents the sustained increase in a country's productive capacity over time. Understanding growth is crucial for development economics, as it determines living standards and poverty reduction potential.
+        content: `Economic growth represents the sustained increase in a country's productive capacity over time. Understanding growth is crucial for development economics, as it determines living standards and poverty reduction potential.
 
 Classical growth theories, from Adam Smith to Karl Marx, emphasized capital accumulation, technological progress, and division of labor. Modern growth theory, pioneered by Robert Solow, shows that technological progress is the primary driver of long-run growth, while capital and labor contribute to growth in the short run.
 
@@ -1031,9 +989,7 @@ Development policies focus on creating conditions for growth: stable macroeconom
         title: "Poverty and Inequality",
         description: "Analyze the causes and consequences of poverty and income inequality.",
         duration: 55,
-        content: `# Poverty and Inequality
-
-Poverty and inequality are central concerns in development economics. Poverty is multidimensional, encompassing not just income deprivation but also lack of education, health, and basic capabilities. Inequality refers to the unequal distribution of income and opportunity within and between countries.
+        content: `Poverty and inequality are central concerns in development economics. Poverty is multidimensional, encompassing not just income deprivation but also lack of education, health, and basic capabilities. Inequality refers to the unequal distribution of income and opportunity within and between countries.
 
 Absolute poverty is measured against a fixed standard, such as the World Bank's $1.90 per day threshold. Relative poverty compares individuals to the average income in their society. Both concepts are important for understanding deprivation and designing effective anti-poverty programs.
 
@@ -1076,9 +1032,7 @@ Effective poverty reduction combines economic growth with targeted interventions
         title: "Human Capital and Education",
         description: "Explore the role of education and skills in economic development.",
         duration: 65,
-        content: `# Human Capital and Education
-
-Human capital theory, developed by economists like Gary Becker and Theodore Schultz, views education and skills as investments that yield future returns. Education increases productivity, innovation, and adaptability, making it a key driver of economic development.
+        content: `Human capital theory, developed by economists like Gary Becker and Theodore Schultz, views education and skills as investments that yield future returns. Education increases productivity, innovation, and adaptability, making it a key driver of economic development.
 
 The rate of return to education measures the additional earnings from additional schooling. Returns vary by level of education, field of study, and country context. Higher returns justify investments in education systems.
 
@@ -1121,9 +1075,7 @@ Effective education policies combine access expansion with quality improvement. 
         title: "Institutions and Development",
         description: "Understand how institutions shape economic development outcomes.",
         duration: 70,
-        content: `# Institutions and Development
-
-Institutions are the rules, norms, and organizations that structure economic, political, and social interactions. Good institutions provide security, enforce contracts, and create incentives for productive activities. Weak institutions hinder development by creating uncertainty and discouraging investment.
+        content: `Institutions are the rules, norms, and organizations that structure economic, political, and social interactions. Good institutions provide security, enforce contracts, and create incentives for productive activities. Weak institutions hinder development by creating uncertainty and discouraging investment.
 
 Property rights are fundamental to economic development. Secure property rights encourage investment and innovation by ensuring that individuals can capture the returns from their efforts. Weak property rights lead to underinvestment and resource misallocation.
 
@@ -1166,9 +1118,7 @@ Institutional reform is challenging but essential for development. Building effe
         title: "Globalization and Development",
         description: "Examine the relationship between globalization and economic development.",
         duration: 75,
-        content: `# Globalization and Development
-
-Globalization encompasses increased international trade, capital flows, technology transfer, and cultural exchange. It offers opportunities for development through access to larger markets, foreign investment, and technological knowledge, but also presents challenges including increased vulnerability to external shocks.
+        content: `Globalization encompasses increased international trade, capital flows, technology transfer, and cultural exchange. It offers opportunities for development through access to larger markets, foreign investment, and technological knowledge, but also presents challenges including increased vulnerability to external shocks.
 
 Trade liberalization can promote development by allowing countries to specialize according to comparative advantage and access imported inputs. However, developing countries often face barriers in global markets and may need temporary protection for infant industries.
 
@@ -1226,9 +1176,7 @@ Globalization has lifted millions out of poverty but has also increased inequali
         title: "Introduction to Game Theory",
         description: "Learn the basics of strategic interaction and rational decision-making.",
         duration: 50,
-        content: `# Introduction to Game Theory
-
-Game theory studies strategic decision-making where the outcome for each participant depends on the actions of all involved. Unlike traditional decision theory, which focuses on individual choices under uncertainty, game theory examines situations where individuals' payoffs depend on others' choices.
+        content: `Game theory studies strategic decision-making where the outcome for each participant depends on the actions of all involved. Unlike traditional decision theory, which focuses on individual choices under uncertainty, game theory examines situations where individuals' payoffs depend on others' choices.
 
 A game consists of players, strategies, and payoffs. Players are the decision-makers, strategies are the possible actions, and payoffs are the outcomes. Games can be cooperative or non-cooperative, simultaneous or sequential, and one-shot or repeated.
 
@@ -1271,9 +1219,7 @@ Game theory provides insights into economic behavior, political strategy, evolut
         title: "Nash Equilibrium",
         description: "Understand the concept of Nash equilibrium and its applications.",
         duration: 60,
-        content: `# Nash Equilibrium
-
-Nash equilibrium, named after John Nash, is a set of strategies where no player can benefit by changing their strategy while others keep theirs unchanged. It represents a stable outcome where all players are playing best responses to each other.
+        content: `Nash equilibrium, named after John Nash, is a set of strategies where no player can benefit by changing their strategy while others keep theirs unchanged. It represents a stable outcome where all players are playing best responses to each other.
 
 In Nash equilibrium, each player's strategy is optimal given the strategies of others. No player has an incentive to deviate unilaterally. While Nash equilibria always exist in finite games, they may not be unique or Pareto optimal.
 
@@ -1316,9 +1262,7 @@ Nash equilibrium provides a foundation for understanding strategic behavior in e
         title: "Extensive Form Games",
         description: "Analyze sequential decision-making and subgame perfect equilibrium.",
         duration: 65,
-        content: `# Extensive Form Games
-
-Extensive form games model sequential decision-making using game trees. Unlike normal form games, extensive form captures the timing of moves, information available to players, and the sequence of decisions.
+        content: `Extensive form games model sequential decision-making using game trees. Unlike normal form games, extensive form captures the timing of moves, information available to players, and the sequence of decisions.
 
 Game trees show nodes (decision points), branches (possible actions), and payoffs at terminal nodes. Players move sequentially, with perfect recall of previous moves. Information sets group nodes where a player cannot distinguish between different possible game states.
 
@@ -1361,9 +1305,7 @@ Extensive form games model situations like bargaining, entry deterrence, and seq
         title: "Repeated Games and Cooperation",
         description: "Explore how repeated interactions can sustain cooperation.",
         duration: 70,
-        content: `# Repeated Games and Cooperation
-
-Repeated games allow players to build reputations and sustain cooperation that would be impossible in one-shot games. The folk theorem shows that in infinitely repeated games, any feasible payoff can be sustained as a Nash equilibrium through appropriate punishment strategies.
+        content: `Repeated games allow players to build reputations and sustain cooperation that would be impossible in one-shot games. The folk theorem shows that in infinitely repeated games, any feasible payoff can be sustained as a Nash equilibrium through appropriate punishment strategies.
 
 Tit-for-tat is a simple but effective strategy in repeated prisoner's dilemma. Players cooperate initially and then mimic their opponent's previous move. This strategy promotes cooperation while punishing defection.
 
@@ -1406,9 +1348,7 @@ Repeated games explain cooperation in business relationships, international agre
         title: "Applications in Economics",
         description: "Apply game theory to economic problems and market behavior.",
         duration: 75,
-        content: `# Applications in Economics
-
-Game theory provides insights into oligopoly behavior, where firms interact strategically. The Cournot model shows firms choosing quantities simultaneously, leading to Nash equilibrium outcomes between perfect competition and monopoly.
+        content: `Game theory provides insights into oligopoly behavior, where firms interact strategically. The Cournot model shows firms choosing quantities simultaneously, leading to Nash equilibrium outcomes between perfect competition and monopoly.
 
 Bertrand competition involves price-setting firms. Unlike Cournot, Bertrand competition with homogeneous goods leads to perfect competition outcomes, as firms undercut each other to capture the entire market.
 
@@ -1466,9 +1406,7 @@ Game theory illuminates many economic phenomena, from patent races to bank runs.
         title: "Externalities and Market Failure",
         description: "Learn how environmental problems arise from market failures.",
         duration: 45,
-        content: `# Externalities and Market Failure
-
-Externalities occur when economic activities affect third parties not directly involved in the transaction. Negative externalities, like pollution, impose costs on others without compensation. Positive externalities, like research and development, provide benefits to others without payment.
+        content: `Externalities occur when economic activities affect third parties not directly involved in the transaction. Negative externalities, like pollution, impose costs on others without compensation. Positive externalities, like research and development, provide benefits to others without payment.
 
 Market failure happens when markets fail to allocate resources efficiently. In the case of negative externalities, markets produce too much of the externality-generating good because producers don't bear the full social cost. This leads to overproduction and excessive environmental damage.
 
@@ -1511,9 +1449,7 @@ Market-based solutions like taxes and tradable permits can internalize externali
         title: "Environmental Policy Tools",
         description: "Examine different approaches to environmental regulation.",
         duration: 50,
-        content: `# Environmental Policy Tools
-
-Governments use various policy instruments to address environmental problems. Command-and-control regulations set specific standards that firms must meet, such as emission limits or technology requirements. While effective for achieving specific targets, these approaches can be inflexible and costly.
+        content: `Governments use various policy instruments to address environmental problems. Command-and-control regulations set specific standards that firms must meet, such as emission limits or technology requirements. While effective for achieving specific targets, these approaches can be inflexible and costly.
 
 Market-based instruments harness market forces to achieve environmental goals. Pollution taxes (Pigouvian taxes) charge firms for each unit of pollution, internalizing the externality. The optimal tax equals the marginal social cost of pollution.
 
@@ -1556,9 +1492,7 @@ The choice of policy instrument depends on information availability, administrat
         title: "Valuing the Environment",
         description: "Learn methods for assigning economic values to environmental goods.",
         duration: 55,
-        content: `# Valuing the Environment
-
-Environmental goods and services often lack market prices, making cost-benefit analysis challenging. Non-market valuation methods estimate the economic value of environmental amenities, biodiversity, and ecosystem services.
+        content: `Environmental goods and services often lack market prices, making cost-benefit analysis challenging. Non-market valuation methods estimate the economic value of environmental amenities, biodiversity, and ecosystem services.
 
 Contingent valuation surveys ask people how much they would pay for environmental improvements or accept in compensation for losses. While controversial due to potential biases, CV has been used in major environmental decisions.
 
@@ -1603,9 +1537,7 @@ Accurate valuation is crucial for informed environmental decision-making, ensuri
         title: "Climate Change Economics",
         description: "Analyze the economic dimensions of climate change and policy responses.",
         duration: 60,
-        content: `# Climate Change Economics
-
-Climate change represents the ultimate global externality, with greenhouse gas emissions affecting the entire planet. The social cost of carbon estimates the economic damage caused by an additional ton of CO2 emissions, including impacts on agriculture, health, and extreme weather.
+        content: `Climate change represents the ultimate global externality, with greenhouse gas emissions affecting the entire planet. The social cost of carbon estimates the economic damage caused by an additional ton of CO2 emissions, including impacts on agriculture, health, and extreme weather.
 
 Integrated assessment models combine climate science, economics, and impacts to evaluate climate policies. These models help determine optimal emission reduction pathways and the social cost of carbon.
 
@@ -1650,9 +1582,7 @@ Climate economics informs the design of effective climate policies that balance 
         title: "Sustainable Development",
         description: "Explore the economics of sustainable development and green growth.",
         duration: 65,
-        content: `# Sustainable Development
-
-Sustainable development meets present needs without compromising future generations' ability to meet theirs. This requires balancing economic growth, environmental protection, and social equity.
+        content: `Sustainable development meets present needs without compromising future generations' ability to meet theirs. This requires balancing economic growth, environmental protection, and social equity.
 
 Weak sustainability allows substitution between different types of capital (natural, human, physical). Strong sustainability argues that some natural capital is irreplaceable and must be preserved absolutely.
 
@@ -1712,9 +1642,7 @@ Sustainable development requires integrated policy approaches that consider econ
         title: "Bounded Rationality",
         description: "Understand how cognitive limitations affect decision-making.",
         duration: 45,
-        content: `# Bounded Rationality
-
-Traditional economic models assume perfect rationality, but behavioral economics recognizes that human cognitive abilities are limited. Bounded rationality, introduced by Herbert Simon, acknowledges that people make decisions with incomplete information, limited cognitive capacity, and finite time.
+        content: `Traditional economic models assume perfect rationality, but behavioral economics recognizes that human cognitive abilities are limited. Bounded rationality, introduced by Herbert Simon, acknowledges that people make decisions with incomplete information, limited cognitive capacity, and finite time.
 
 Satisficing, rather than maximizing, describes how people often choose satisfactory options instead of optimal ones. This occurs because searching for the best option is costly in terms of time and mental effort.
 
@@ -1757,9 +1685,7 @@ The concept challenges the assumption of perfect rationality while maintaining t
         title: "Heuristics and Biases",
         description: "Explore common cognitive biases that influence economic choices.",
         duration: 50,
-        content: `# Heuristics and Biases
-
-Heuristics are mental shortcuts that simplify complex decision-making. While often useful, they can lead to systematic biases. Daniel Kahneman and Amos Tversky's prospect theory revolutionized understanding of decision-making under risk.
+        content: `Heuristics are mental shortcuts that simplify complex decision-making. While often useful, they can lead to systematic biases. Daniel Kahneman and Amos Tversky's prospect theory revolutionized understanding of decision-making under risk.
 
 Availability heuristic leads people to overestimate probabilities of events that are easily recalled. This explains why people fear plane crashes more than car accidents, despite cars being more dangerous.
 
@@ -1806,9 +1732,7 @@ Understanding heuristics and biases helps explain economic phenomena and design 
         title: "Prospect Theory",
         description: "Learn about decision-making under risk and uncertainty.",
         duration: 55,
-        content: `# Prospect Theory
-
-Prospect theory, developed by Kahneman and Tversky, describes how people make decisions involving risk. It challenges expected utility theory by showing that people evaluate outcomes relative to a reference point rather than absolute wealth.
+        content: `Prospect theory, developed by Kahneman and Tversky, describes how people make decisions involving risk. It challenges expected utility theory by showing that people evaluate outcomes relative to a reference point rather than absolute wealth.
 
 Value function is S-shaped: concave for gains (risk-averse) and convex for losses (risk-seeking). The function is steeper for losses than gains, reflecting loss aversion.
 
@@ -1853,9 +1777,7 @@ Prospect theory explains many economic phenomena, including insurance purchasing
         title: "Behavioral Public Policy",
         description: "Apply behavioral insights to policy design and implementation.",
         duration: 60,
-        content: `# Behavioral Public Policy
-
-Behavioral public policy applies insights from behavioral economics to improve government policies. Nudges are subtle changes in choice architecture that influence behavior without restricting options.
+        content: `Behavioral public policy applies insights from behavioral economics to improve government policies. Nudges are subtle changes in choice architecture that influence behavior without restricting options.
 
 Default options powerfully influence choices. Automatic enrollment in savings plans increases participation rates. Organ donation rates vary dramatically based on whether opt-in or opt-out is the default.
 
@@ -1902,9 +1824,7 @@ The EAST framework (Easy, Attractive, Social, Timely) provides practical guidanc
         title: "Applications in Finance",
         description: "Explore behavioral insights in financial decision-making and markets.",
         duration: 65,
-        content: `# Applications in Finance
-
-Behavioral finance integrates psychology into financial theory, explaining why markets deviate from efficiency. Traditional finance assumes rational investors, but behavioral finance recognizes cognitive biases and emotional influences.
+        content: `Behavioral finance integrates psychology into financial theory, explaining why markets deviate from efficiency. Traditional finance assumes rational investors, but behavioral finance recognizes cognitive biases and emotional influences.
 
 Herding behavior occurs when investors follow the crowd rather than their own analysis. This can lead to bubbles and crashes, as seen in the dot-com bubble and housing crisis.
 

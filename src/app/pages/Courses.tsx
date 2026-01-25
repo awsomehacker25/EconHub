@@ -193,7 +193,7 @@ export default function Courses() {
         </section>
 
         {/* Categories */}
-        <section className="mt-12">
+        {/* <section className="mt-12">
           <h2 className="text-2xl mb-6 text-foreground">Browse by Category</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
@@ -215,7 +215,7 @@ export default function Courses() {
               </div>
             ))}
           </div>
-        </section>
+        </section> */}
       </main>
     </div>
   );
