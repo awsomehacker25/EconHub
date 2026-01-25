@@ -125,6 +125,36 @@ export const resetCourseProgress = async (userId: string, courseId: string): Pro
   }
 };
 
+export const saveQuizScore = async (
+  userId: string,
+  courseId: string,
+  lessonId: string,
+  score: number
+): Promise<void> => {
+  try {
+    const progressRef = ref(database, `userProgress/${userId}/${courseId}`);
+    const snapshot = await get(progressRef);
+    
+    let quizScores: { [lessonId: string]: number } = {};
+    
+    if (snapshot.exists()) {
+      const data = snapshot.val();
+      quizScores = data.quizScores || {};
+    }
+    
+    // Save the quiz score for this lesson
+    quizScores[lessonId] = score;
+    
+    await update(progressRef, {
+      quizScores,
+      lastAccessed: Date.now()
+    });
+  } catch (error) {
+    console.error('Error saving quiz score:', error);
+    throw error;
+  }
+};
+
 export const getOverallProgress = async (userId: string): Promise<{ 
   totalCourses: number;
   coursesInProgress: number;
@@ -161,5 +191,66 @@ export const getOverallProgress = async (userId: string): Promise<{
   } catch (error) {
     console.error('Error fetching overall progress:', error);
     throw error;
+  }
+};
+
+export const getQuizAverage = async (userId: string): Promise<number> => {
+  try {
+    const progressRef = ref(database, `userProgress/${userId}`);
+    const snapshot = await get(progressRef);
+    
+    if (!snapshot.exists()) {
+      return 0;
+    }
+    
+    const progressData = snapshot.val();
+    const allScores: number[] = [];
+    
+    // Collect all quiz scores from all courses
+    Object.values(progressData).forEach((courseProgress: any) => {
+      if (courseProgress.quizScores) {
+        Object.values(courseProgress.quizScores).forEach((score: any) => {
+          allScores.push(score);
+        });
+      }
+    });
+    
+    if (allScores.length === 0) {
+      return 0;
+    }
+    
+    const total = allScores.reduce((sum, score) => sum + score, 0);
+    return Math.round(total / allScores.length);
+  } catch (error) {
+    console.error('Error calculating quiz average:', error);
+    return 0;
+  }
+};
+
+export const getAchievementsCount = async (userId: string): Promise<number> => {
+  try {
+    const progressRef = ref(database, `userProgress/${userId}`);
+    const snapshot = await get(progressRef);
+    
+    if (!snapshot.exists()) {
+      return 0;
+    }
+    
+    const progressData = snapshot.val();
+    const courses = Object.values(progressData) as any[];
+    
+    // Count completed courses as achievements
+    const completedCourses = courses.filter(c => c.progress === 100).length;
+    
+    // // Add bonus achievements for milestones
+    // let bonusAchievements = 0;
+    // if (completedCourses >= 1) bonusAchievements += 1; // First course completed
+    // if (completedCourses >= 3) bonusAchievements += 1; // Three courses completed
+    // if (completedCourses >= 5) bonusAchievements += 1; // Five courses completed
+    
+    return completedCourses;
+  } catch (error) {
+    console.error('Error calculating achievements:', error);
+    return 0;
   }
 };

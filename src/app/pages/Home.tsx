@@ -6,7 +6,9 @@ import { QuickActions } from '../components/QuickActions';
 import { StatCard } from '../components/StatCard';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { getOverallProgress } from '../../lib/progressService';
+import { getOverallProgress, getQuizAverage, getAchievementsCount, getUserProgress } from '../../lib/progressService';
+import { getAllCourses } from '../../lib/courseService';
+import { Course } from '../../lib/types';
 import {
   TrendingUp,
   Calculator,
@@ -29,13 +31,31 @@ export default function Home() {
     coursesCompleted: 0,
     averageProgress: 0
   });
+  const [quizAverage, setQuizAverage] = useState(0);
+  const [achievementsCount, setAchievementsCount] = useState(0);
+  const [enrolledCourses, setEnrolledCourses] = useState<Course[]>([]);
+  const [userProgress, setUserProgress] = useState<any>({});
 
   useEffect(() => {
     const loadStats = async () => {
       if (currentUser) {
         try {
           const progressStats = await getOverallProgress(currentUser.uid);
+          const quizAvg = await getQuizAverage(currentUser.uid);
+          const achievements = await getAchievementsCount(currentUser.uid);
+          
           setStats(progressStats);
+          setQuizAverage(quizAvg);
+          setAchievementsCount(achievements);
+          
+          // Load enrolled courses
+          const userProgressData = await getUserProgress(currentUser.uid);
+          const allCourses = await getAllCourses();
+          const enrolledCourseIds = Object.keys(userProgressData);
+          const enrolled = allCourses.filter((course: Course) => enrolledCourseIds.includes(course.id));
+          
+          setUserProgress(userProgressData);
+          setEnrolledCourses(enrolled);
         } catch (error) {
           console.error('Error loading stats:', error);
         }
@@ -91,16 +111,16 @@ export default function Home() {
             />
             <StatCard
               title="Quiz Average"
-              value="87%"
-              change="+5% improvement"
+              value={quizAverage > 0 ? `${quizAverage}%` : "0%"}
+              change={quizAverage > 0 ? "Latest scores" : "No quizzes taken"}
               changeType="positive"
               icon={<Target className="size-5" />}
               iconColor="bg-purple-50 text-purple-600"
             />
             <StatCard
               title="Achievements"
-              value={stats.coursesCompleted.toString()}
-              change="+2 new badges"
+              value={achievementsCount.toString()}
+              change={achievementsCount > 0 ? `${achievementsCount} earned` : "Start learning"}
               changeType="positive"
               icon={<Award className="size-5" />}
               iconColor="bg-orange-50 text-orange-600"
@@ -129,54 +149,37 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <CourseCard
-              title="Microeconomics"
-              description="Study consumer behavior, market structures, and the allocation of resources in individual markets."
-              icon={<TrendingUp className="size-6" />}
-              color="bg-blue-50 text-blue-600"
-              progress={68}
-              lessonCount={24}
-            />
-            <CourseCard
-              title="Macroeconomics"
-              description="Understand national economies, GDP, inflation, unemployment, and fiscal & monetary policies."
-              icon={<Calculator className="size-6" />}
-              color="bg-green-50 text-green-600"
-              progress={45}
-              lessonCount={28}
-            />
-            <CourseCard
-              title="Econometrics"
-              description="Learn statistical methods for testing hypotheses and forecasting future economic trends."
-              icon={<Target className="size-6" />}
-              color="bg-purple-50 text-purple-600"
-              progress={32}
-              lessonCount={20}
-            />
-            <CourseCard
-              title="International Trade"
-              description="Explore global markets, trade policies, exchange rates, and international economic relations."
-              icon={<Users className="size-6" />}
-              color="bg-orange-50 text-orange-600"
-              progress={0}
-              lessonCount={18}
-            />
-            <CourseCard
-              title="Development Economics"
-              description="Examine economic growth, poverty reduction, and development strategies in emerging markets."
-              icon={<Library className="size-6" />}
-              color="bg-pink-50 text-pink-600"
-              progress={15}
-              lessonCount={22}
-            />
-            <CourseCard
-              title="Game Theory"
-              description="Analyze strategic decision-making, Nash equilibrium, and competitive behavior in economics."
-              icon={<Brain className="size-6" />}
-              color="bg-indigo-50 text-indigo-600"
-              progress={0}
-              lessonCount={16}
-            />
+            {enrolledCourses.length > 0 ? (
+              enrolledCourses.slice(0, 6).map((course) => {
+                // Get progress for this course
+                const courseProgressData = userProgress[course.id];
+                const progress = courseProgressData?.progress || 0;
+                
+                return (
+                  <CourseCard
+                    key={course.id}
+                    title={course.title}
+                    description={course.description}
+                    icon={<BookOpen className="size-6" />}
+                    color="bg-blue-50 text-blue-600"
+                    progress={progress}
+                    lessonCount={course.lessons?.length || 0}
+                  />
+                );
+              })
+            ) : (
+              <div className="col-span-full text-center py-12">
+                <BookOpen className="size-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-foreground mb-2">No courses enrolled yet</h3>
+                <p className="text-muted-foreground mb-4">Start your learning journey by enrolling in a course.</p>
+                <Link 
+                  to="/courses" 
+                  className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+                >
+                  Browse Courses
+                </Link>
+              </div>
+            )}
           </div>
         </section>
 

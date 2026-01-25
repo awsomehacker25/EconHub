@@ -53,6 +53,7 @@ export interface UserProgress {
   progress: number; // 0-100
   lastAccessed: number;
   startedAt: number;
+  quizScores?: { [lessonId: string]: number }; // quiz scores by lesson ID (0-100)
 }
 
 export interface UserCourseProgress {
@@ -62,5 +63,6 @@ export interface UserCourseProgress {
     progress: number;
     lastAccessed: number;
     startedAt: number;
+    quizScores?: { [lessonId: string]: number };
   };
 }

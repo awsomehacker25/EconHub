@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Header } from '../components/Header';
 import Quiz from '../components/Quiz';
 import { getCourseById, submitCourseRating, getUserCourseRating } from '../../lib/courseService';
-import { getCourseProgress, startCourse, completeLesson, updateCurrentLesson } from '../../lib/progressService';
+import { getCourseProgress, startCourse, completeLesson, updateCurrentLesson, saveQuizScore } from '../../lib/progressService';
 import { useAuth } from '../../contexts/AuthContext';
 import { Course, Lesson } from '../../lib/types';
 import { StarRating } from '../components/ui/star-rating';
@@ -97,9 +97,19 @@ export default function CourseDetail() {
     }
   };
 
-  const handleQuizComplete = (score: number, totalQuestions: number) => {
+  const handleQuizComplete = async (score: number, totalQuestions: number) => {
     setQuizScore(score);
     setQuizCompleted(true);
+    
+    // Save quiz score to database
+    if (currentUser && courseId && currentLesson) {
+      try {
+        const percentageScore = Math.round((score / totalQuestions) * 100);
+        await saveQuizScore(currentUser.uid, courseId, currentLesson.id, percentageScore);
+      } catch (error) {
+        console.error('Error saving quiz score:', error);
+      }
+    }
   };
 
   const handleQuizReset = () => {
