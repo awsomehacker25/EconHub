@@ -26,7 +26,7 @@ export default function APMacro() {
     {
       icon: <ClipboardCheck className="size-8 text-blue-600" />,
       title: 'Multiple Choice Practice',
-      subtitle: '120 questions',
+      subtitle: '120 questions (20 per unit)',
       color: 'bg-blue-50 border-blue-200',
       action: () => {
         setSelectedUnitForMCQ(null);
