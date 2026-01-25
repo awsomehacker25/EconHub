@@ -66,3 +66,15 @@ export interface UserCourseProgress {
     quizScores?: { [lessonId: string]: number };
   };
 }
+
+export interface Activity {
+  id: string;
+  userId: string;
+  type: 'quiz_completed' | 'lesson_completed' | 'course_completed' | 'course_started';
+  courseId: string;
+  courseTitle: string;
+  lessonId?: string;
+  lessonTitle?: string;
+  score?: number; // for quiz scores
+  timestamp: number;
+}

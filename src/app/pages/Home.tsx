@@ -4,11 +4,11 @@ import { CourseCard } from '../components/CourseCard';
 import { ResourceCard } from '../components/ResourceCard';
 import { QuickActions } from '../components/QuickActions';
 import { StatCard } from '../components/StatCard';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { getOverallProgress, getQuizAverage, getAchievementsCount, getUserProgress } from '../../lib/progressService';
+import { getOverallProgress, getQuizAverage, getAchievementsCount, getUserProgress, getRecentActivities } from '../../lib/progressService';
 import { getAllCourses } from '../../lib/courseService';
-import { Course } from '../../lib/types';
+import { Course, Activity } from '../../lib/types';
 import {
   TrendingUp,
   Calculator,
@@ -25,6 +25,7 @@ import {
 
 export default function Home() {
   const { user: currentUser } = useAuth();
+  const navigate = useNavigate();
   const [stats, setStats] = useState({
     totalCourses: 0,
     coursesInProgress: 0,
@@ -35,6 +36,7 @@ export default function Home() {
   const [achievementsCount, setAchievementsCount] = useState(0);
   const [enrolledCourses, setEnrolledCourses] = useState<Course[]>([]);
   const [userProgress, setUserProgress] = useState<any>({});
+  const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
 
   useEffect(() => {
     const loadStats = async () => {
@@ -43,10 +45,12 @@ export default function Home() {
           const progressStats = await getOverallProgress(currentUser.uid);
           const quizAvg = await getQuizAverage(currentUser.uid);
           const achievements = await getAchievementsCount(currentUser.uid);
+          const activities = await getRecentActivities(currentUser.uid);
           
           setStats(progressStats);
           setQuizAverage(quizAvg);
           setAchievementsCount(achievements);
+          setRecentActivities(activities);
           
           // Load enrolled courses
           const userProgressData = await getUserProgress(currentUser.uid);
@@ -164,6 +168,7 @@ export default function Home() {
                     color="bg-blue-50 text-blue-600"
                     progress={progress}
                     lessonCount={course.lessons?.length || 0}
+                    onClick={() => navigate(`/course/${course.id}`)}
                   />
                 );
               })
@@ -247,47 +252,99 @@ export default function Home() {
         <section className="mb-12">
           <h2 className="mb-6 text-foreground">Recent Activity</h2>
           <div className="bg-card border border-border rounded-lg divide-y divide-border">
-            {[
-              {
-                action: 'Completed quiz',
-                course: 'Microeconomics - Market Structures',
-                time: '2 hours ago',
-                score: '92%'
-              },
-              {
-                action: 'Watched lecture',
-                course: 'Macroeconomics - Monetary Policy',
-                time: '1 day ago',
-                score: null
-              },
-              {
-                action: 'Submitted assignment',
-                course: 'Econometrics - Regression Analysis',
-                time: '2 days ago',
-                score: '88%'
-              },
-              {
-                action: 'Joined study group',
-                course: 'International Trade Discussion',
-                time: '3 days ago',
-                score: null
-              },
-            ].map((activity, index) => (
-              <div key={index} className="p-4 hover:bg-muted/50 transition-colors">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <p className="text-foreground mb-1">{activity.action}</p>
-                    <p className="text-sm text-muted-foreground">{activity.course}</p>
-                  </div>
-                  <div className="text-right">
-                    {activity.score && (
-                      <p className="text-sm text-green-600 mb-1">{activity.score}</p>
-                    )}
-                    <p className="text-xs text-muted-foreground">{activity.time}</p>
-                  </div>
-                </div>
+            {recentActivities.length > 0 ? (
+              (() => {
+                // Group activities by lesson to combine lesson + quiz
+                const groupedActivities: any[] = [];
+                const processed = new Set();
+
+                recentActivities.forEach((activity, index) => {
+                  if (processed.has(index)) return;
+
+                  // Check if this is a lesson completion
+                  if (activity.type === 'lesson_completed' && activity.lessonTitle) {
+                    // Look for matching quiz within next few activities
+                    const matchingQuizIndex = recentActivities.findIndex((a, i) => 
+                      i > index && 
+                      !processed.has(i) &&
+                      a.type === 'quiz_completed' &&
+                      a.lessonTitle === activity.lessonTitle &&
+                      Math.abs(a.timestamp - activity.timestamp) < 60000 // Within 1 minute
+                    );
+
+                    if (matchingQuizIndex !== -1) {
+                      // Combine lesson + quiz
+                      const quiz = recentActivities[matchingQuizIndex];
+                      groupedActivities.push({
+                        ...activity,
+                        type: 'lesson_and_quiz',
+                        score: quiz.score
+                      });
+                      processed.add(index);
+                      processed.add(matchingQuizIndex);
+                      return;
+                    }
+                  }
+
+                  // If not combined, add as-is
+                  groupedActivities.push(activity);
+                  processed.add(index);
+                });
+
+                return groupedActivities.map((activity) => {
+                  const getActivityText = () => {
+                    switch (activity.type) {
+                      case 'lesson_and_quiz':
+                        return `Completed lesson & quiz - ${activity.lessonTitle}`;
+                      case 'quiz_completed':
+                        return `Completed quiz${activity.lessonTitle ? ` - ${activity.lessonTitle}` : ''}`;
+                      case 'lesson_completed':
+                        return `Completed lesson${activity.lessonTitle ? ` - ${activity.lessonTitle}` : ''}`;
+                      case 'course_completed':
+                        return 'Completed course';
+                      case 'course_started':
+                        return 'Started course';
+                      default:
+                        return 'Activity';
+                    }
+                  };
+
+                  const getTimeAgo = (timestamp: number) => {
+                    const now = Date.now();
+                    const diff = now - timestamp;
+                    const hours = Math.floor(diff / (1000 * 60 * 60));
+                    const days = Math.floor(hours / 24);
+
+                    if (days > 0) return `${days} day${days > 1 ? 's' : ''} ago`;
+                    if (hours > 0) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+                    return 'Just now';
+                  };
+
+                  return (
+                    <div key={activity.id} className="p-4 hover:bg-muted/50 transition-colors">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <p className="text-foreground mb-1">{getActivityText()}</p>
+                          <p className="text-sm text-muted-foreground">{activity.courseTitle}</p>
+                        </div>
+                        <div className="text-right">
+                          {activity.score != null && (
+                            <p className="text-sm text-green-600 mb-1">{activity.score}%</p>
+                          )}
+                          <p className="text-xs text-muted-foreground">{getTimeAgo(activity.timestamp)}</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                });
+              })()
+            ) : (
+              <div className="p-8 text-center">
+                <BookOpen className="size-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-foreground mb-2">No recent activity</h3>
+                <p className="text-muted-foreground">Start learning to see your activity here.</p>
               </div>
-            ))}
+            )}
           </div>
         </section>
       </main>

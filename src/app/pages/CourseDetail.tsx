@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Header } from '../components/Header';
 import Quiz from '../components/Quiz';
 import { getCourseById, submitCourseRating, getUserCourseRating } from '../../lib/courseService';
-import { getCourseProgress, startCourse, completeLesson, updateCurrentLesson, saveQuizScore } from '../../lib/progressService';
+import { getCourseProgress, startCourse, completeLesson, updateCurrentLesson, saveQuizScore, logActivity } from '../../lib/progressService';
 import { useAuth } from '../../contexts/AuthContext';
 import { Course, Lesson } from '../../lib/types';
 import { StarRating } from '../components/ui/star-rating';
@@ -102,10 +102,21 @@ export default function CourseDetail() {
     setQuizCompleted(true);
     
     // Save quiz score to database
-    if (currentUser && courseId && currentLesson) {
+    if (currentUser && courseId && currentLesson && course) {
       try {
         const percentageScore = Math.round((score / totalQuestions) * 100);
         await saveQuizScore(currentUser.uid, courseId, currentLesson.id, percentageScore);
+        
+        // Log quiz completion activity
+        await logActivity({
+          userId: currentUser.uid,
+          type: 'quiz_completed',
+          courseId: course.id,
+          courseTitle: course.title,
+          lessonId: currentLesson.id,
+          lessonTitle: currentLesson.title,
+          score: percentageScore
+        });
       } catch (error) {
         console.error('Error saving quiz score:', error);
       }
@@ -136,6 +147,26 @@ export default function CourseDetail() {
         
         const newProgress = Math.round((newCompletedLessons.length / course.lessons.length) * 100);
         setProgress(newProgress);
+        
+        // Log lesson completion activity
+        await logActivity({
+          userId: currentUser.uid,
+          type: 'lesson_completed',
+          courseId: course.id,
+          courseTitle: course.title,
+          lessonId: currentLesson.id,
+          lessonTitle: currentLesson.title
+        });
+        
+        // Check if course is now completed
+        if (newProgress === 100) {
+          await logActivity({
+            userId: currentUser.uid,
+            type: 'course_completed',
+            courseId: course.id,
+            courseTitle: course.title
+          });
+        }
       }
       
       // Reset quiz state for next lesson

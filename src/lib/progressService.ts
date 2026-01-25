@@ -1,6 +1,6 @@
-import { ref, get, set, update } from 'firebase/database';
+import { ref, get, set, update, push } from 'firebase/database';
 import { database } from './firebase';
-import { UserCourseProgress } from './types';
+import { UserCourseProgress, Activity } from './types';
 
 // User Progress CRUD operations
 
@@ -252,5 +252,42 @@ export const getAchievementsCount = async (userId: string): Promise<number> => {
   } catch (error) {
     console.error('Error calculating achievements:', error);
     return 0;
+  }
+};
+
+export const logActivity = async (activity: Omit<Activity, 'id' | 'timestamp'>): Promise<void> => {
+  try {
+    const activitiesRef = ref(database, `activities/${activity.userId}`);
+    const newActivityRef = push(activitiesRef);
+    
+    await set(newActivityRef, {
+      ...activity,
+      id: newActivityRef.key,
+      timestamp: Date.now()
+    });
+  } catch (error) {
+    console.error('Error logging activity:', error);
+    throw error;
+  }
+};
+
+export const getRecentActivities = async (userId: string, limit: number = 10): Promise<Activity[]> => {
+  try {
+    const activitiesRef = ref(database, `activities/${userId}`);
+    const snapshot = await get(activitiesRef);
+    
+    if (!snapshot.exists()) {
+      return [];
+    }
+    
+    const activities = Object.values(snapshot.val()) as Activity[];
+    
+    // Sort by timestamp (most recent first) and limit
+    return activities
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, limit);
+  } catch (error) {
+    console.error('Error fetching recent activities:', error);
+    return [];
   }
 };

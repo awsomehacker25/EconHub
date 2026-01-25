@@ -9,11 +9,15 @@ interface CourseCardProps {
   lessonCount: number;
   color: string;
   rating?: number;
+  onClick?: () => void;
 }
 
-export function CourseCard({ title, description, icon, progress, lessonCount, color, rating }: CourseCardProps) {
+export function CourseCard({ title, description, icon, progress, lessonCount, color, rating, onClick }: CourseCardProps) {
   return (
-    <div className="bg-card border border-border rounded-xl p-6 hover:shadow-lg transition-all hover:border-primary/30 group">
+    <div 
+      className="bg-card border border-border rounded-xl p-6 hover:shadow-lg transition-all hover:border-primary/30 group cursor-pointer"
+      onClick={onClick}
+    >
       <div className="flex items-start justify-between mb-4">
         <div className={`p-3 rounded-lg ${color}`}>
           {icon}
