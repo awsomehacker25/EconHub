@@ -56,6 +56,30 @@ export function Header() {
               Courses
             </Link>
             <Link
+              to="/ap-macro"
+              className={`transition-colors ${
+                isActive('/ap-macro') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
+              }`}
+            >
+              AP Macro
+            </Link>
+            <Link
+              to="/ap-micro"
+              className={`transition-colors ${
+                isActive('/ap-micro') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
+              }`}
+            >
+              AP Micro
+            </Link>
+            <Link
+              to="/schedule"
+              className={`transition-colors ${
+                isActive('/schedule') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
+              }`}
+            >
+              Schedule
+            </Link>
+            <Link
               to="/resources"
               className={`transition-colors ${
                 isActive('/resources') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
@@ -131,6 +155,33 @@ export function Header() {
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Courses
+              </Link>
+              <Link
+                to="/ap-macro"
+                className={`py-2 transition-colors ${
+                  isActive('/ap-macro') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
+                }`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                AP Macro
+              </Link>
+              <Link
+                to="/ap-micro"
+                className={`py-2 transition-colors ${
+                  isActive('/ap-micro') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
+                }`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                AP Micro
+              </Link>
+              <Link
+                to="/schedule"
+                className={`py-2 transition-colors ${
+                  isActive('/schedule') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
+                }`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Schedule
               </Link>
               <Link
                 to="/resources"

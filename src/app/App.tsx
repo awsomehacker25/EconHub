@@ -7,6 +7,9 @@ import Community from './pages/Community';
 import Login from './pages/Login';
 import AdminSeedDB from './pages/AdminSeedDB';
 import AdminDashboard from './pages/AdminDashboard';
+import APMacro from './pages/APMacro';
+import APMicro from './pages/APMicro';
+import Schedule from './pages/Schedule';
 import ProtectedRoute from './components/ProtectedRoute';
 
 export default function App() {
@@ -52,6 +55,30 @@ export default function App() {
         element={
           <ProtectedRoute>
             <Community />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/ap-macro"
+        element={
+          <ProtectedRoute>
+            <APMacro />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/ap-micro"
+        element={
+          <ProtectedRoute>
+            <APMicro />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/schedule"
+        element={
+          <ProtectedRoute>
+            <Schedule />
           </ProtectedRoute>
         }
       />
