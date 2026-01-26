@@ -7,6 +7,8 @@ import Community from './pages/Community';
 import Login from './pages/Login';
 import AdminSeedDB from './pages/AdminSeedDB';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminResources from './pages/AdminResources';
+import AdminSeedResources from './pages/AdminSeedResources';
 import APMacro from './pages/APMacro';
 import APMicro from './pages/APMicro';
 import Schedule from './pages/Schedule';
@@ -18,6 +20,8 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/admin/seed" element={<AdminSeedDB />} />
       <Route path="/admin/dashboard" element={<AdminDashboard />} />
+      <Route path="/admin/resources" element={<AdminResources />} />
+      <Route path="/admin/seed-resources" element={<AdminSeedResources />} />
       <Route
         path="/"
         element={

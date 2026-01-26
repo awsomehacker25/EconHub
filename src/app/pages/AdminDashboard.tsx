@@ -138,6 +138,31 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
-    </div>
+      {/* Quick Actions */}
+      <div className="bg-card border border-border rounded-lg p-6">
+        <h3 className="text-lg font-semibold text-foreground mb-4">Quick Actions</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <a
+            href="/admin/resources"
+            className="flex items-center gap-3 p-4 bg-muted rounded-lg hover:bg-accent transition-colors"
+          >
+            <Database className="size-6 text-primary" />
+            <div>
+              <div className="font-medium text-foreground">Manage Resources</div>
+              <div className="text-sm text-muted-foreground">Add, edit, and delete study resources</div>
+            </div>
+          </a>
+          <a
+            href="/admin/seed-resources"
+            className="flex items-center gap-3 p-4 bg-muted rounded-lg hover:bg-accent transition-colors"
+          >
+            <RefreshCw className="size-6 text-primary" />
+            <div>
+              <div className="font-medium text-foreground">Seed Resources</div>
+              <div className="text-sm text-muted-foreground">Populate database with sample resources</div>
+            </div>
+          </a>
+        </div>
+      </div>    </div>
   );
 }

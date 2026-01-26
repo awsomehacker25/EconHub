@@ -78,3 +78,20 @@ export interface Activity {
   score?: number; // for quiz scores
   timestamp: number;
 }
+
+export interface Resource {
+  id: string;
+  title: string;
+  description: string;
+  type: 'PDF' | 'Video' | 'Mock Exam' | 'Study Guide' | 'Interactive' | 'Other';
+  category: string;
+  url: string; // URL to the resource file
+  thumbnailUrl?: string;
+  author: string;
+  downloads: number;
+  rating: number; // average rating (0-5)
+  ratingCount: number;
+  tags: string[];
+  createdAt: number;
+  updatedAt: number;
+}

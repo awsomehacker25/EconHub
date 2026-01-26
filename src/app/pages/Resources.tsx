@@ -1,5 +1,8 @@
+import { useState, useEffect } from 'react';
 import { Header } from '../components/Header';
 import { ResourceCard } from '../components/ResourceCard';
+import { getAllResources, incrementDownloadCount, addRating } from '../../lib/resourceService';
+import { Resource } from '../../lib/types';
 import {
   FileText,
   Video,
@@ -12,100 +15,102 @@ import {
   Calculator,
   TrendingUp,
   Users,
-  Star
+  Star,
+  RefreshCw
 } from 'lucide-react';
 
 export default function Resources() {
-  const resources = [
-    {
-      title: "Microeconomics Complete Notes",
-      type: "PDF Document",
-      icon: <FileText className="size-5" />,
-      iconColor: "bg-blue-50 text-blue-600",
-      downloads: 1243,
-      rating: 4.8,
-      size: "2.4 MB",
-      author: "Dr. Sarah Johnson"
-    },
-    {
-      title: "Supply and Demand Analysis",
-      type: "Video Tutorial",
-      icon: <Video className="size-5" />,
-      iconColor: "bg-green-50 text-green-600",
-      downloads: 892,
-      rating: 4.9,
-      size: "45 min",
-      author: "Prof. Michael Chen"
-    },
-    {
-      title: "Macro Policy Case Studies",
-      type: "PDF Document",
-      icon: <FileText className="size-5" />,
-      iconColor: "bg-purple-50 text-purple-600",
-      downloads: 756,
-      rating: 4.7,
-      size: "1.8 MB",
-      author: "Dr. Emily Rodriguez"
-    },
-    {
-      title: "Statistical Analysis Guide",
-      type: "Interactive Guide",
-      icon: <Library className="size-5" />,
-      iconColor: "bg-orange-50 text-orange-600",
-      downloads: 654,
-      rating: 4.6,
-      size: "Interactive",
-      author: "Dr. James Wilson"
-    },
-    {
-      title: "Economic Models Explained",
-      type: "Video Series",
-      icon: <Video className="size-5" />,
-      iconColor: "bg-pink-50 text-pink-600",
-      downloads: 987,
-      rating: 4.8,
-      size: "3 episodes",
-      author: "Prof. Lisa Thompson"
-    },
-    {
-      title: "Exam Preparation Kit",
-      type: "Study Bundle",
-      icon: <Target className="size-5" />,
-      iconColor: "bg-indigo-50 text-indigo-600",
-      downloads: 1432,
-      rating: 4.9,
-      size: "5 files",
-      author: "EconHub Team"
-    },
-    {
-      title: "Game Theory Fundamentals",
-      type: "PDF Document",
-      icon: <FileText className="size-5" />,
-      iconColor: "bg-teal-50 text-teal-600",
-      downloads: 567,
-      rating: 4.5,
-      size: "3.2 MB",
-      author: "Dr. Robert Kim"
-    },
-    {
-      title: "International Trade Examples",
-      type: "Video Tutorial",
-      icon: <Video className="size-5" />,
-      iconColor: "bg-yellow-50 text-yellow-600",
-      downloads: 723,
-      rating: 4.7,
-      size: "32 min",
-      author: "Prof. Maria Garcia"
+  const [resources, setResources] = useState<Resource[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  const loadResources = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await getAllResources();
+      setResources(data);
+    } catch (err) {
+      setError('Failed to load resources');
+      console.error('Error loading resources:', err);
+    } finally {
+      setLoading(false);
     }
-  ];
+  };
+
+  useEffect(() => {
+    loadResources();
+  }, []);
+
+  const handleDownload = async (resourceId: string, url: string) => {
+    setDownloadingId(resourceId);
+    try {
+      // Open the resource URL in a new tab
+      window.open(url, '_blank');
+
+      // Increment download count
+      await incrementDownloadCount(resourceId);
+
+      // Update local state
+      setResources(prev => prev.map(r =>
+        r.id === resourceId ? { ...r, downloads: r.downloads + 1 } : r
+      ));
+    } catch (err) {
+      console.error('Error incrementing download count:', err);
+      // Still open the URL even if incrementing fails
+      window.open(url, '_blank');
+    } finally {
+      setDownloadingId(null);
+    }
+  };
+
+  const handleRating = async (resourceId: string, rating: number) => {
+    try {
+      await addRating(resourceId, rating);
+      // Update local state
+      setResources(prev => prev.map(r =>
+        r.id === resourceId
+          ? {
+              ...r,
+              rating: Math.round(((r.rating * r.ratingCount) + rating) / (r.ratingCount + 1) * 10) / 10,
+              ratingCount: r.ratingCount + 1
+            }
+          : r
+      ));
+    } catch (err) {
+      console.error('Error adding rating:', err);
+    }
+  };
+
+  const filteredResources = resources.filter(resource => {
+    const matchesSearch = resource.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         resource.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         resource.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesCategory = selectedCategory === 'All' || resource.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  const getCategoryIcon = (category: string) => {
+    switch (category) {
+      case 'Study Guides': return { icon: <FileText className="size-5" />, color: 'bg-blue-50 text-blue-600' };
+      case 'Video Tutorials': return { icon: <Video className="size-5" />, color: 'bg-green-50 text-green-600' };
+      case 'Practice Tests': return { icon: <Target className="size-5" />, color: 'bg-purple-50 text-purple-600' };
+      case 'Interactive Guides': return { icon: <Library className="size-5" />, color: 'bg-orange-50 text-orange-600' };
+      case 'Formula Sheets': return { icon: <Calculator className="size-5" />, color: 'bg-pink-50 text-pink-600' };
+      default: return { icon: <FileText className="size-5" />, color: 'bg-gray-50 text-gray-600' };
+    }
+  };
 
   const categories = [
-    { name: 'Study Notes', count: 12, icon: <FileText className="size-5" />, color: 'bg-blue-50 text-blue-600' },
-    { name: 'Video Tutorials', count: 8, icon: <Video className="size-5" />, color: 'bg-green-50 text-green-600' },
-    { name: 'Practice Tests', count: 15, icon: <Target className="size-5" />, color: 'bg-purple-50 text-purple-600' },
-    { name: 'Interactive Guides', count: 6, icon: <Library className="size-5" />, color: 'bg-orange-50 text-orange-600' },
-    { name: 'Formula Sheets', count: 9, icon: <Calculator className="size-5" />, color: 'bg-pink-50 text-pink-600' },
-    { name: 'Case Studies', count: 11, icon: <BookOpen className="size-5" />, color: 'bg-indigo-50 text-indigo-600' }
+    { name: 'All', count: resources.length, icon: <Library className="size-5" />, color: 'bg-gray-50 text-gray-600' },
+    { name: 'Study Guides', count: resources.filter(r => r.category === 'Study Guides').length, icon: <FileText className="size-5" />, color: 'bg-blue-50 text-blue-600' },
+    { name: 'Video Tutorials', count: resources.filter(r => r.category === 'Video Tutorials').length, icon: <Video className="size-5" />, color: 'bg-green-50 text-green-600' },
+    { name: 'Practice Tests', count: resources.filter(r => r.category === 'Practice Tests').length, icon: <Target className="size-5" />, color: 'bg-purple-50 text-purple-600' },
+    { name: 'Interactive Guides', count: resources.filter(r => r.category === 'Interactive Guides').length, icon: <Library className="size-5" />, color: 'bg-orange-50 text-orange-600' },
+    { name: 'Formula Sheets', count: resources.filter(r => r.category === 'Formula Sheets').length, icon: <Calculator className="size-5" />, color: 'bg-pink-50 text-pink-600' }
   ];
 
   return (
@@ -128,12 +133,18 @@ export default function Resources() {
                 <input
                   type="text"
                   placeholder="Search resources..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10 pr-4 py-2 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring w-full sm:w-64"
                 />
               </div>
-              <button className="flex items-center gap-2 px-4 py-2 bg-muted rounded-lg hover:bg-accent transition-colors">
-                <Filter className="size-4" />
-                <span>Filter</span>
+              <button
+                onClick={loadResources}
+                disabled={loading}
+                className="flex items-center gap-2 px-4 py-2 bg-muted rounded-lg hover:bg-accent transition-colors disabled:opacity-50"
+              >
+                <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
+                <span>Refresh</span>
               </button>
             </div>
           </div>
@@ -145,15 +156,19 @@ export default function Resources() {
               <div className="text-sm text-muted-foreground">Resources Available</div>
             </div>
             <div className="bg-card border border-border rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-foreground">8.5k+</div>
+              <div className="text-2xl font-bold text-foreground">
+                {resources.reduce((sum, r) => sum + r.downloads, 0).toLocaleString()}
+              </div>
               <div className="text-sm text-muted-foreground">Total Downloads</div>
             </div>
             <div className="bg-card border border-border rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-foreground">4.7</div>
+              <div className="text-2xl font-bold text-foreground">
+                {resources.length > 0 ? (resources.reduce((sum, r) => sum + r.rating, 0) / resources.length).toFixed(1) : '0.0'}
+              </div>
               <div className="text-sm text-muted-foreground">Average Rating</div>
             </div>
             <div className="bg-card border border-border rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-foreground">6</div>
+              <div className="text-2xl font-bold text-foreground">{categories.length - 1}</div>
               <div className="text-sm text-muted-foreground">Resource Types</div>
             </div>
           </div>
@@ -164,7 +179,13 @@ export default function Resources() {
           <h2 className="text-2xl mb-6 text-foreground">Browse by Category</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {categories.map((category, index) => (
-              <div key={index} className="bg-card border border-border rounded-lg p-4 hover:bg-accent transition-colors cursor-pointer">
+              <div
+                key={index}
+                onClick={() => setSelectedCategory(category.name)}
+                className={`bg-card border border-border rounded-lg p-4 hover:bg-accent transition-colors cursor-pointer ${
+                  selectedCategory === category.name ? 'ring-2 ring-primary' : ''
+                }`}
+              >
                 <div className="flex flex-col items-center text-center gap-3">
                   <div className={`p-3 rounded-lg ${category.color}`}>
                     {category.icon}
@@ -182,71 +203,97 @@ export default function Resources() {
         {/* Resources Grid */}
         <section className="mb-12">
           <h2 className="text-2xl mb-6 text-foreground">Featured Resources</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {resources.map((resource, index) => (
-              <div key={index} className="bg-card border border-border rounded-lg p-6 hover:shadow-lg transition-shadow">
-                <div className="flex items-start justify-between mb-4">
-                  <div className={`p-3 rounded-lg ${resource.iconColor}`}>
-                    {resource.icon}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Star className="size-4 fill-yellow-400 text-yellow-400" />
-                    <span className="text-sm text-muted-foreground">{resource.rating}</span>
-                  </div>
-                </div>
-
-                <h3 className="text-lg font-semibold mb-2 text-foreground">{resource.title}</h3>
-                <p className="text-sm text-muted-foreground mb-3">{resource.type}</p>
-
-                <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
-                  <span>By {resource.author}</span>
-                  <span>{resource.size}</span>
-                </div>
-
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                    <Download className="size-4" />
-                    <span>{resource.downloads.toLocaleString()}</span>
-                  </div>
-                </div>
-
-                <button className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
-                  <Download className="size-4" />
-                  <span>Download</span>
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Recent Downloads */}
-        <section>
-          <h2 className="text-2xl mb-6 text-foreground">Recently Downloaded</h2>
-          <div className="bg-card border border-border rounded-lg divide-y divide-border">
-            {[
-              { title: 'Microeconomics Complete Notes', time: '2 hours ago', type: 'PDF' },
-              { title: 'Supply and Demand Analysis', time: '1 day ago', type: 'Video' },
-              { title: 'Macro Policy Case Studies', time: '2 days ago', type: 'PDF' },
-              { title: 'Statistical Analysis Guide', time: '3 days ago', type: 'Interactive' },
-            ].map((download, index) => (
-              <div key={index} className="p-4 hover:bg-muted/50 transition-colors">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-muted rounded-lg">
-                      {download.type === 'PDF' ? <FileText className="size-4" /> : download.type === 'Video' ? <Video className="size-4" /> : <Library className="size-4" />}
+          {loading ? (
+            <div className="text-center py-12">
+              <RefreshCw className="size-8 mx-auto mb-4 animate-spin text-muted-foreground" />
+              <p className="text-muted-foreground">Loading resources...</p>
+            </div>
+          ) : error ? (
+            <div className="text-center py-12">
+              <p className="text-red-600 mb-4">{error}</p>
+              <button
+                onClick={loadResources}
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
+              >
+                Try Again
+              </button>
+            </div>
+          ) : filteredResources.length === 0 ? (
+            <div className="text-center py-12">
+              <Library className="size-12 mx-auto mb-4 text-muted-foreground" />
+              <p className="text-muted-foreground">No resources found matching your criteria.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredResources.map((resource) => (
+                <div key={resource.id} className="bg-card border border-border rounded-lg p-6 hover:shadow-lg transition-shadow">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className={`p-3 rounded-lg ${getCategoryIcon(resource.category).color}`}>
+                      {getCategoryIcon(resource.category).icon}
                     </div>
-                    <div>
-                      <p className="text-foreground">{download.title}</p>
-                      <p className="text-sm text-muted-foreground">Downloaded {download.time}</p>
+                    <div className="flex items-center gap-1">
+                      <Star className="size-4 fill-yellow-400 text-yellow-400" />
+                      <span className="text-sm text-muted-foreground">{resource.rating}</span>
+                      <span className="text-xs text-muted-foreground">({resource.ratingCount})</span>
                     </div>
                   </div>
-                  <button className="text-primary hover:underline text-sm">
-                    Download Again
+
+                  <h3 className="text-lg font-semibold mb-2 text-foreground">{resource.title}</h3>
+                  <p className="text-sm text-muted-foreground mb-3">{resource.description}</p>
+
+                  <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
+                    <span>By {resource.author}</span>
+                  </div>
+
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                      <Download className="size-4" />
+                      <span>{resource.downloads.toLocaleString()}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-muted-foreground">Rate:</span>
+                      <div className="flex gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            onClick={() => handleRating(resource.id, star)}
+                            className="transition-colors hover:scale-110"
+                            title={`Rate ${star} star${star > 1 ? 's' : ''}`}
+                          >
+                            <Star
+                              className={`size-4 ${
+                                star <= Math.floor(resource.rating)
+                                  ? 'fill-yellow-400 text-yellow-400'
+                                  : 'text-gray-300 hover:text-yellow-400'
+                              }`}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => handleDownload(resource.id, resource.url)}
+                    disabled={downloadingId === resource.id}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {downloadingId === resource.id ? (
+                      <RefreshCw className="size-4 animate-spin" />
+                    ) : (
+                      <Download className="size-4" />
+                    )}
+                    <span>
+                      {downloadingId === resource.id ? 'Opening...' :
+                       resource.type === 'Video' ? 'Watch' :
+                       resource.type === 'Interactive' ? 'Open' :
+                       'Download'}
+                    </span>
                   </button>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
       </main>
     </div>
