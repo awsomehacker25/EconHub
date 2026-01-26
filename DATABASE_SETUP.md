@@ -30,6 +30,33 @@ firebase-realtime-database/
             ├── progress: number (0-100)
             ├── lastAccessed: number
             └── startedAt: number
+
+├── sessions/
+│   ├── {sessionId}/
+│   │   ├── title: string
+│   │   ├── description?: string
+│   │   ├── tutor: string
+│   │   ├── type: "Live Tutoring" | "Group Study" | "Office Hours" | "Workshop"
+│   │   ├── date: string (ISO date)
+│   │   ├── startTime: string (HH:MM)
+│   │   ├── endTime: string (HH:MM)
+│   │   ├── duration: number (minutes)
+│   │   ├── maxParticipants: number
+│   │   ├── participants: string[] (user IDs)
+│   │   ├── location: string
+│   │   ├── meetingLink?: string
+│   │   ├── status: "upcoming" | "ongoing" | "completed" | "cancelled"
+│   │   ├── createdBy: string (admin user ID)
+│   │   ├── createdAt: number
+│   │   └── updatedAt: number
+│
+└── sessionAttendance/
+    └── {sessionId}/
+        └── {userId}/
+            ├── attended: boolean
+            ├── joinedAt?: number
+            ├── leftAt?: number
+            └── duration?: number (minutes)
 ```
 
 ## Setup Instructions
@@ -56,6 +83,18 @@ In the Firebase Console, go to Realtime Database > Rules and set:
       "$uid": {
         ".read": "$uid === auth.uid",
         ".write": "$uid === auth.uid"
+      }
+    },
+    "sessions": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "sessionAttendance": {
+      "$sessionId": {
+        "$userId": {
+          ".read": "$userId === auth.uid",
+          ".write": "$userId === auth.uid"
+        }
       }
     }
   }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { seedCourses } from '../../lib/seedData';
 import { Database, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
 
-export default function AdminSeedDB() {
+export default function AdminSeedCourses() {
   const [seeding, setSeeding] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');

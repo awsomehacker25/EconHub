@@ -95,3 +95,32 @@ export interface Resource {
   createdAt: number;
   updatedAt: number;
 }
+
+export interface Session {
+  id: string;
+  title: string;
+  description?: string;
+  tutor: string;
+  type: 'Live Tutoring' | 'Group Study' | 'Office Hours' | 'Workshop';
+  date: string; // ISO date string
+  startTime: string; // HH:MM format
+  endTime: string; // HH:MM format
+  duration: number; // in minutes
+  maxParticipants: number;
+  participants: string[]; // array of user IDs
+  location: string; // e.g., "Virtual - Zoom", "In-person", etc.
+  meetingLink?: string;
+  status: 'upcoming' | 'ongoing' | 'completed' | 'cancelled';
+  createdBy: string; // admin user ID
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface UserSessionAttendance {
+  userId: string;
+  sessionId: string;
+  attended: boolean;
+  joinedAt?: number;
+  leftAt?: number;
+  duration?: number; // actual time attended in minutes
+}

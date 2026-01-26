@@ -1,102 +1,115 @@
-import { Calendar, Clock, Users, Video, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Calendar, Clock, Users, Video, ChevronRight, RefreshCw, X, MapPin, Link as LinkIcon } from 'lucide-react';
 import { Header } from '../components/Header';
+import { getUpcomingSessions, getWeeklySessions, getUserWeeklyStats, joinSession, leaveSession } from '../../lib/scheduleService';
+import { useAuth } from '../../contexts/AuthContext';
+import { Session } from '../../lib/types';
 
 export default function Schedule() {
-  const upcomingSessions = [
-    {
-      id: 1,
-      title: 'Microeconomics - Supply & Demand',
-      tutor: 'Dr. Sarah Johnson',
-      type: 'Live Tutoring',
-      date: 'Today',
-      time: '2:00 PM - 3:00 PM',
-      duration: '1 hour',
-      participants: 8,
-      maxParticipants: 15,
-      location: 'Virtual - Zoom',
-      status: 'upcoming'
-    },
-    {
-      id: 2,
-      title: 'Macro Study Group - Fiscal Policy',
-      tutor: 'Study Group',
-      type: 'Group Study',
-      date: 'Today',
-      time: '5:00 PM - 6:30 PM',
-      duration: '1.5 hours',
-      participants: 12,
-      maxParticipants: 20,
-      location: 'Virtual - Google Meet',
-      status: 'upcoming'
-    },
-    {
-      id: 3,
-      title: 'Econometrics Office Hours',
-      tutor: 'Prof. Michael Chen',
-      type: 'Office Hours',
-      date: 'Tomorrow',
-      time: '10:00 AM - 11:00 AM',
-      duration: '1 hour',
-      participants: 5,
-      maxParticipants: 10,
-      location: 'Virtual - Teams',
-      status: 'available'
-    },
-    {
-      id: 4,
-      title: 'International Trade Discussion',
-      tutor: 'Dr. Emily Roberts',
-      type: 'Live Tutoring',
-      date: 'Tomorrow',
-      time: '3:00 PM - 4:00 PM',
-      duration: '1 hour',
-      participants: 6,
-      maxParticipants: 12,
-      location: 'Virtual - Zoom',
-      status: 'available'
-    },
-    {
-      id: 5,
-      title: 'Game Theory Workshop',
-      tutor: 'Study Group',
-      type: 'Workshop',
-      date: 'Dec 21',
-      time: '1:00 PM - 3:00 PM',
-      duration: '2 hours',
-      participants: 15,
-      maxParticipants: 25,
-      location: 'Virtual - Zoom',
-      status: 'available'
-    },
-    {
-      id: 6,
-      title: 'Macro Exam Prep Session',
-      tutor: 'Dr. Sarah Johnson',
-      type: 'Live Tutoring',
-      date: 'Dec 22',
-      time: '4:00 PM - 5:30 PM',
-      duration: '1.5 hours',
-      participants: 18,
-      maxParticipants: 20,
-      location: 'Virtual - Zoom',
-      status: 'filling-fast'
-    },
-  ];
+  const { user } = useAuth();
+  const [upcomingSessions, setUpcomingSessions] = useState<Session[]>([]);
+  const [weeklySchedule, setWeeklySchedule] = useState<{ day: string; sessions: Session[] }[]>([]);
+  const [weeklyStats, setWeeklyStats] = useState<{ sessionsAttended: number; totalSessions: number; totalHours: number } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [joiningSession, setJoiningSession] = useState<string | null>(null);
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [selectedSession, setSelectedSession] = useState<Session | null>(null);
 
-  const weeklySchedule = [
-    { day: 'Monday', sessions: ['Micro Tutoring 2PM', 'Study Group 6PM'] },
-    { day: 'Tuesday', sessions: ['Office Hours 10AM', 'Macro Discussion 3PM'] },
-    { day: 'Wednesday', sessions: ['Econometrics 11AM', 'Group Study 5PM'] },
-    { day: 'Thursday', sessions: ['Workshop 1PM', 'Tutoring 4PM'] },
-    { day: 'Friday', sessions: ['Exam Prep 2PM', 'Review Session 5PM'] },
-  ];
+  const parseLocalDate = (dateString: string) => {
+    const [year, month, day] = dateString.split('-').map(Number);
+    return new Date(year, month - 1, day);
+  };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'upcoming':
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      // Get upcoming sessions
+      const sessions = await getUpcomingSessions();
+      setUpcomingSessions(sessions);
+
+      // Get this week's sessions for the schedule overview
+      const now = new Date();
+      const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
+      const endOfWeek = new Date(startOfWeek);
+      endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+      const startDate = startOfWeek.toISOString().split('T')[0];
+      const endDate = endOfWeek.toISOString().split('T')[0];
+
+      const weekSessions = await getWeeklySessions(startDate, endDate);
+
+      // Group by day
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const schedule = days.map(day => {
+        const daySessions = weekSessions.filter(session => {
+          const sessionDate = parseLocalDate(session.date);
+          return days[sessionDate.getDay()] === day;
+        });
+        return { day, sessions: daySessions };
+      });
+      setWeeklySchedule(schedule);
+
+      // Get user stats if logged in
+      if (user) {
+        const stats = await getUserWeeklyStats(user.uid, startDate, endDate);
+        setWeeklyStats(stats);
+      }
+    } catch (error) {
+      console.error('Error loading schedule data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, [user]);
+
+  const handleJoinSession = async (sessionId: string) => {
+    if (!user) {
+      alert('Please log in to join sessions');
+      return;
+    }
+
+    setJoiningSession(sessionId);
+    try {
+      await joinSession(sessionId, user.uid);
+      loadData(); // Refresh data
+    } catch (error: any) {
+      alert(error.message || 'Failed to join session');
+    } finally {
+      setJoiningSession(null);
+    }
+  };
+
+  const handleLeaveSession = async (sessionId: string) => {
+    if (!user) return;
+
+    try {
+      await leaveSession(sessionId, user.uid);
+      loadData(); // Refresh data
+    } catch (error: any) {
+      alert(error.message || 'Failed to leave session');
+    }
+  };
+
+  const handleShowDetails = (session: Session) => {
+    setSelectedSession(session);
+    setShowDetailsModal(true);
+  };
+
+  const getDisplayStatusColor = (displayStatus: string) => {
+    switch (displayStatus) {
+      case 'Upcoming':
         return 'bg-blue-50 text-blue-700 border-blue-200';
-      case 'filling-fast':
+      case 'Starting Soon':
         return 'bg-orange-50 text-orange-700 border-orange-200';
+      case 'In Progress':
+        return 'bg-green-50 text-green-700 border-green-200';
+      case 'Completed':
+        return 'bg-gray-50 text-gray-700 border-gray-200';
+      case 'Cancelled':
+        return 'bg-red-50 text-red-700 border-red-200';
       default:
         return 'bg-sky-50 text-sky-700 border-sky-200';
     }
@@ -117,6 +130,52 @@ export default function Schedule() {
     }
   };
 
+  const formatSessionTime = (session: Session) => {
+    const date = parseLocalDate(session.date);
+    const today = parseLocalDate(new Date().toISOString().split('T')[0]);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    let dateStr = date.toLocaleDateString();
+    if (date.toDateString() === today.toDateString()) dateStr = 'Today';
+    else if (date.toDateString() === tomorrow.toDateString()) dateStr = 'Tomorrow';
+
+    return `${dateStr}, ${session.startTime} - ${session.endTime}`;
+  };
+
+  const isUserJoined = (session: Session) => {
+    return user && (session.participants || []).includes(user.uid);
+  };
+
+  const getDisplayStatus = (session: Session) => {
+    if (session.status === 'ongoing') return 'In Progress';
+    if (session.status === 'completed') return 'Completed';
+    if (session.status === 'cancelled') return 'Cancelled';
+
+    // For upcoming sessions, check if starting soon (within 6 hours)
+    const now = new Date();
+    const sessionDateTime = new Date(`${session.date}T${session.startTime}`);
+    const timeDiff = sessionDateTime.getTime() - now.getTime();
+    const hoursDiff = timeDiff / (1000 * 60 * 60);
+
+    if (hoursDiff <= 6 && hoursDiff > 0) {
+      return 'Starting Soon';
+    }
+
+    return 'Upcoming';
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="flex items-center justify-center py-20">
+          <RefreshCw className="size-8 animate-spin text-primary" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -136,11 +195,17 @@ export default function Schedule() {
             <div className="lg:col-span-2 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-foreground">Upcoming Sessions</h3>
-                <button className="text-sm text-primary hover:underline">View Calendar</button>
+                <button 
+                  onClick={loadData}
+                  disabled={loading}
+                  className="text-sm text-primary hover:underline disabled:opacity-50"
+                >
+                  {loading ? 'Loading...' : 'Refresh'}
+                </button>
               </div>
 
               <div className="space-y-3">
-                {upcomingSessions.map((session) => (
+                {upcomingSessions.slice(0, 6).map((session) => (
                   <div
                     key={session.id}
                     className="bg-card border border-border rounded-lg p-5 hover:border-primary/30 hover:shadow-md transition-all"
@@ -151,9 +216,8 @@ export default function Schedule() {
                           <span className={`text-xs px-2.5 py-1 rounded-full ${getTypeColor(session.type)}`}>
                             {session.type}
                           </span>
-                          <span className={`text-xs px-2.5 py-1 rounded-full border ${getStatusColor(session.status)}`}>
-                            {session.status === 'upcoming' ? 'Starting Soon' : 
-                             session.status === 'filling-fast' ? 'Filling Fast' : 'Available'}
+                          <span className={`text-xs px-2.5 py-1 rounded-full border ${getDisplayStatusColor(getDisplayStatus(session))}`}>
+                            {getDisplayStatus(session)}
                           </span>
                         </div>
                         <h4 className="mb-1 text-foreground">{session.title}</h4>
@@ -164,15 +228,15 @@ export default function Schedule() {
                     <div className="grid grid-cols-2 gap-3 mb-4">
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Calendar className="size-4" />
-                        <span>{session.date}</span>
+                        <span>{formatSessionTime(session)}</span>
                       </div>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Clock className="size-4" />
-                        <span>{session.time}</span>
+                        <span>{Math.round(session.duration)} min</span>
                       </div>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Users className="size-4" />
-                        <span>{session.participants}/{session.maxParticipants} joined</span>
+                        <span>{(session.participants || []).length}/{session.maxParticipants} joined</span>
                       </div>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Video className="size-4" />
@@ -181,16 +245,41 @@ export default function Schedule() {
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <button className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
-                        {session.status === 'upcoming' ? 'Join Session' : 'Book Spot'}
-                      </button>
-                      <button className="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg hover:bg-muted transition-colors">
+                      {isUserJoined(session) ? (
+                        <button 
+                          onClick={() => handleLeaveSession(session.id)}
+                          className="flex-1 px-4 py-2 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-colors"
+                        >
+                          Leave Session
+                        </button>
+                      ) : (
+                        <button 
+                          onClick={() => handleJoinSession(session.id)}
+                          disabled={joiningSession === session.id || (session.participants || []).length >= session.maxParticipants}
+                          className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                        >
+                          {joiningSession === session.id ? 'Joining...' : 
+                           (session.participants || []).length >= session.maxParticipants ? 'Full' : 'Join Session'}
+                        </button>
+                      )}
+                      <button 
+                        onClick={() => handleShowDetails(session)}
+                        className="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg hover:bg-muted transition-colors"
+                      >
                         Details
                       </button>
                     </div>
                   </div>
                 ))}
               </div>
+
+              {upcomingSessions.length === 0 && (
+                <div className="text-center py-12">
+                  <Calendar className="size-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-foreground mb-2">No upcoming sessions</h3>
+                  <p className="text-muted-foreground">Check back later for new study sessions.</p>
+                </div>
+              )}
             </div>
 
             {/* Sidebar */}
@@ -203,11 +292,13 @@ export default function Schedule() {
                     <div key={index} className="border-l-2 border-primary pl-3">
                       <p className="text-sm mb-1 text-foreground">{day.day}</p>
                       <div className="space-y-1">
-                        {day.sessions.map((session, idx) => (
+                        {(day.sessions || []).length > 0 ? (day.sessions || []).map((session, idx) => (
                           <p key={idx} className="text-xs text-muted-foreground">
-                            {session}
+                            {session.title} ({session.startTime})
                           </p>
-                        ))}
+                        )) : (
+                          <p className="text-xs text-muted-foreground">No sessions</p>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -217,26 +308,45 @@ export default function Schedule() {
               {/* Quick Stats */}
               <div className="bg-card border border-border rounded-lg p-5">
                 <h3 className="mb-4 text-foreground">This Week</h3>
-                <div className="space-y-4">
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm text-muted-foreground">Sessions Attended</span>
-                      <span className="text-foreground">4/8</span>
+                {user && weeklyStats ? (
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-sm text-muted-foreground">Sessions Attended</span>
+                        <span className="text-foreground">{weeklyStats.sessionsAttended}/{weeklyStats.totalSessions}</span>
+                      </div>
+                      <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                        <div 
+                          className="h-full bg-primary rounded-full" 
+                          style={{ width: weeklyStats.totalSessions > 0 ? `${(weeklyStats.sessionsAttended / weeklyStats.totalSessions) * 100}%` : '0%' }} 
+                        />
+                      </div>
                     </div>
-                    <div className="h-2 bg-secondary rounded-full overflow-hidden">
-                      <div className="h-full bg-primary rounded-full" style={{ width: '50%' }} />
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-sm text-muted-foreground">Study Hours</span>
+                        <span className="text-foreground">{weeklyStats.totalHours}h</span>
+                      </div>
+                      <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                        <div 
+                          className="h-full bg-blue-500 rounded-full" 
+                          style={{ width: `${Math.min((weeklyStats.totalHours / 20) * 100, 100)}%` }} 
+                        />
+                      </div>
                     </div>
                   </div>
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm text-muted-foreground">Study Hours</span>
-                      <span className="text-foreground">12h</span>
-                    </div>
-                    <div className="h-2 bg-secondary rounded-full overflow-hidden">
-                      <div className="h-full bg-blue-500 rounded-full" style={{ width: '80%' }} />
-                    </div>
+                ) : (
+                  <div className="text-center py-4">
+                    <p className="text-sm text-muted-foreground mb-2">
+                      {user ? 'No session data available' : 'Log in to see your stats'}
+                    </p>
+                    {!user && (
+                      <button className="text-sm text-primary hover:underline">
+                        Sign In
+                      </button>
+                    )}
                   </div>
-                </div>
+                )}
               </div>
 
               {/* Request Session */}
@@ -254,6 +364,124 @@ export default function Schedule() {
           </div>
         </div>
       </main>
+
+      {/* Session Details Modal */}
+      {showDetailsModal && selectedSession && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-card border border-border rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className={`text-xs px-2.5 py-1 rounded-full ${getTypeColor(selectedSession.type)}`}>
+                      {selectedSession.type}
+                    </span>
+                    <span className={`text-xs px-2.5 py-1 rounded-full border ${getDisplayStatusColor(getDisplayStatus(selectedSession))}`}>
+                      {getDisplayStatus(selectedSession)}
+                    </span>
+                  </div>
+                  <h2 className="text-xl font-semibold text-foreground mb-1">{selectedSession.title}</h2>
+                  <p className="text-muted-foreground">{selectedSession.tutor}</p>
+                </div>
+                <button
+                  onClick={() => setShowDetailsModal(false)}
+                  className="p-2 hover:bg-muted rounded-lg transition-colors"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+
+              {selectedSession.description && (
+                <div className="mb-6">
+                  <h3 className="font-medium text-foreground mb-2">Description</h3>
+                  <p className="text-muted-foreground">{selectedSession.description}</p>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div className="flex items-center gap-3">
+                  <Calendar className="size-5 text-muted-foreground" />
+                  <div>
+                    <p className="font-medium text-foreground">{formatSessionTime(selectedSession)}</p>
+                    <p className="text-sm text-muted-foreground">Date & Time</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Clock className="size-5 text-muted-foreground" />
+                  <div>
+                    <p className="font-medium text-foreground">{Math.round(selectedSession.duration)} minutes</p>
+                    <p className="text-sm text-muted-foreground">Duration</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Users className="size-5 text-muted-foreground" />
+                  <div>
+                    <p className="font-medium text-foreground">{(selectedSession.participants || []).length}/{selectedSession.maxParticipants}</p>
+                    <p className="text-sm text-muted-foreground">Participants</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <MapPin className="size-5 text-muted-foreground" />
+                  <div>
+                    <p className="font-medium text-foreground">{selectedSession.location}</p>
+                    <p className="text-sm text-muted-foreground">Location</p>
+                  </div>
+                </div>
+              </div>
+
+              {selectedSession.meetingLink && (
+                <div className="mb-6">
+                  <h3 className="font-medium text-foreground mb-2">Meeting Link</h3>
+                  <a
+                    href={selectedSession.meetingLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-primary hover:underline"
+                  >
+                    <LinkIcon className="size-4" />
+                    {selectedSession.meetingLink}
+                  </a>
+                </div>
+              )}
+
+              <div className="flex gap-3">
+                {isUserJoined(selectedSession) ? (
+                  <button
+                    onClick={() => {
+                      handleLeaveSession(selectedSession.id);
+                      setShowDetailsModal(false);
+                    }}
+                    className="flex-1 px-4 py-2 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-colors"
+                  >
+                    Leave Session
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      handleJoinSession(selectedSession.id);
+                      setShowDetailsModal(false);
+                    }}
+                    disabled={joiningSession === selectedSession.id || (selectedSession.participants || []).length >= selectedSession.maxParticipants}
+                    className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                  >
+                    {joiningSession === selectedSession.id ? 'Joining...' :
+                     (selectedSession.participants || []).length >= selectedSession.maxParticipants ? 'Full' : 'Join Session'}
+                  </button>
+                )}
+                <button
+                  onClick={() => setShowDetailsModal(false)}
+                  className="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg hover:bg-muted transition-colors"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

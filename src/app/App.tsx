@@ -5,10 +5,12 @@ import CourseDetail from './pages/CourseDetail';
 import Resources from './pages/Resources';
 import Community from './pages/Community';
 import Login from './pages/Login';
-import AdminSeedDB from './pages/AdminSeedDB';
-import AdminDashboard from './pages/AdminDashboard';
+import AdminSeedCourses from './pages/AdminSeedCourses';
+import AdminCourses from './pages/AdminCourses';
 import AdminResources from './pages/AdminResources';
 import AdminSeedResources from './pages/AdminSeedResources';
+import AdminSessions from './pages/AdminSessions';
+import AdminSeedSessions from './pages/AdminSeedSessions';
 import APMacro from './pages/APMacro';
 import APMicro from './pages/APMicro';
 import Schedule from './pages/Schedule';
@@ -18,10 +20,12 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      <Route path="/admin/seed" element={<AdminSeedDB />} />
-      <Route path="/admin/dashboard" element={<AdminDashboard />} />
+      <Route path="/admin/seed-courses" element={<AdminSeedCourses />} />
+      <Route path="/admin/courses" element={<AdminCourses />} />
       <Route path="/admin/resources" element={<AdminResources />} />
       <Route path="/admin/seed-resources" element={<AdminSeedResources />} />
+      <Route path="/admin/sessions" element={<AdminSessions />} />
+      <Route path="/admin/seed-sessions" element={<AdminSeedSessions />} />
       <Route
         path="/"
         element={

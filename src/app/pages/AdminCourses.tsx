@@ -3,7 +3,7 @@ import { getAllCourses } from '../../lib/courseService';
 import { useAuth } from '../../contexts/AuthContext';
 import { Database, RefreshCw, BookOpen, Users, CheckCircle } from 'lucide-react';
 
-export default function AdminDashboard() {
+export default function AdminCourses() {
   const { user } = useAuth();
   const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
