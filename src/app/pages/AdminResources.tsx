@@ -114,6 +114,29 @@ export default function AdminResources() {
     }
   };
 
+  const handleResetRatings = async () => {
+    if (!confirm('Are you sure you want to reset ALL resource ratings? This cannot be undone.')) return;
+
+    try {
+      setSaving(true);
+      setMessage(null);
+
+      // Reset ratings for all resources
+      const resetPromises = resources.map(resource =>
+        updateResource(resource.id, { rating: 0, ratingCount: 0 })
+      );
+
+      await Promise.all(resetPromises);
+
+      setMessage({ type: 'success', text: 'All resource ratings have been reset to 0!' });
+      loadResources();
+    } catch (error: any) {
+      setMessage({ type: 'error', text: error.message || 'Failed to reset ratings' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const getTypeIcon = (type: Resource['type']) => {
     switch (type) {
       case 'PDF': return <FileText className="size-4" />;
@@ -154,6 +177,14 @@ export default function AdminResources() {
             >
               <RefreshCw className={`size-4 ${refreshing ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
+            </button>
+            <button
+              onClick={handleResetRatings}
+              disabled={saving}
+              className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50"
+            >
+              <RefreshCw className={`size-4 ${saving ? 'animate-spin' : ''}`} />
+              <span>Reset Ratings</span>
             </button>
             <button
               onClick={() => setShowForm(true)}

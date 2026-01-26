@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Header } from '../components/Header';
 import { ResourceCard } from '../components/ResourceCard';
-import { getAllResources, incrementDownloadCount, addRating } from '../../lib/resourceService';
+import { getAllResources, incrementDownloadCount, rateResource } from '../../lib/resourceService';
 import { Resource } from '../../lib/types';
 import {
   FileText,
@@ -69,19 +69,20 @@ export default function Resources() {
 
   const handleRating = async (resourceId: string, rating: number) => {
     try {
-      await addRating(resourceId, rating);
-      // Update local state
+      const result = await rateResource(resourceId, rating);
+      
+      // Update local state with the new rating data
       setResources(prev => prev.map(r =>
         r.id === resourceId
           ? {
               ...r,
-              rating: Math.round(((r.rating * r.ratingCount) + rating) / (r.ratingCount + 1) * 10) / 10,
-              ratingCount: r.ratingCount + 1
+              rating: result.newRating,
+              ratingCount: result.newRatingCount
             }
           : r
       ));
     } catch (err) {
-      console.error('Error adding rating:', err);
+      console.error('Error rating resource:', err);
     }
   };
 
@@ -253,22 +254,26 @@ export default function Resources() {
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-muted-foreground">Rate:</span>
                       <div className="flex gap-1">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <button
-                            key={star}
-                            onClick={() => handleRating(resource.id, star)}
-                            className="transition-colors hover:scale-110"
-                            title={`Rate ${star} star${star > 1 ? 's' : ''}`}
-                          >
-                            <Star
-                              className={`size-4 ${
-                                star <= Math.floor(resource.rating)
-                                  ? 'fill-yellow-400 text-yellow-400'
-                                  : 'text-gray-300 hover:text-yellow-400'
-                              }`}
-                            />
-                          </button>
-                        ))}
+                        {[1, 2, 3, 4, 5].map((star) => {
+                          const isFilled = star <= Math.floor(resource.rating);
+
+                          return (
+                            <button
+                              key={star}
+                              onClick={() => handleRating(resource.id, star)}
+                              className="transition-colors hover:scale-110"
+                              title={`Rate ${star} star${star > 1 ? 's' : ''}`}
+                            >
+                              <Star
+                                className={`size-4 ${
+                                  isFilled
+                                    ? 'fill-yellow-400 text-yellow-400'
+                                    : 'text-gray-300 hover:text-yellow-400'
+                                }`}
+                              />
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>

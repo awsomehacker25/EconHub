@@ -111,3 +111,48 @@ export const addRating = async (resourceId: string, newRating: number): Promise<
     throw error;
   }
 };
+
+export const rateResource = async (resourceId: string, newRating: number): Promise<{isUpdate: boolean, newRating: number, newRatingCount: number}> => {
+  try {
+    const resource = await getResourceById(resourceId);
+    if (!resource) return { isUpdate: false, newRating: 0, newRatingCount: 0 };
+
+    const ratingKey = `rated_${resourceId}`;
+    const hasRated = localStorage.getItem(ratingKey) === 'true';
+
+    if (hasRated) {
+      // User has already rated - update their rating without changing count
+      const oldRating = parseFloat(localStorage.getItem(`user_rating_${resourceId}`) || '0');
+      const oldTotal = resource.rating * resource.ratingCount;
+      const newTotal = oldTotal - oldRating + newRating;
+      const newAverageRating = newTotal / resource.ratingCount;
+
+      const finalRating = Math.round(newAverageRating * 10) / 10;
+      await updateResource(resourceId, {
+        rating: finalRating
+      });
+
+      localStorage.setItem(`user_rating_${resourceId}`, newRating.toString());
+      
+      return { isUpdate: true, newRating: finalRating, newRatingCount: resource.ratingCount };
+    } else {
+      // First time rating - add new rating
+      const newRatingCount = resource.ratingCount + 1;
+      const newAverageRating = ((resource.rating * resource.ratingCount) + newRating) / newRatingCount;
+      
+      const finalRating = Math.round(newAverageRating * 10) / 10;
+      await updateResource(resourceId, {
+        rating: finalRating,
+        ratingCount: newRatingCount
+      });
+
+      localStorage.setItem(ratingKey, 'true');
+      localStorage.setItem(`user_rating_${resourceId}`, newRating.toString());
+      
+      return { isUpdate: false, newRating: finalRating, newRatingCount: newRatingCount };
+    }
+  } catch (error) {
+    console.error('Error rating resource:', error);
+    throw error;
+  }
+};
