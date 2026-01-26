@@ -26,6 +26,113 @@ interface FRQPracticeProps {
   onBack?: () => void;
 }
 
+// Utility function to parse and render markdown tables
+const renderFormattedText = (text: string) => {
+  const parts = text.split('\n\n');
+  return parts.map((part, index) => {
+    // Check if this part is a markdown table
+    if (part.includes('|') && part.includes('---')) {
+      const lines = part.trim().split('\n');
+      if (lines.length >= 3) {
+        const headers = lines[0].split('|').map(cell => cell.trim()).filter(cell => cell);
+        const separator = lines[1];
+        const dataRows = lines.slice(2).map(row =>
+          row.split('|').map(cell => cell.trim()).filter(cell => cell)
+        );
+
+        // Check if this is a payoff matrix (contains commas in data cells AND has "Firm" in headers)
+        const isPayoffMatrix = dataRows.some(row =>
+          row.some(cell => cell.includes(','))
+        ) && headers.some(header => header.toLowerCase().includes('firm'));
+
+        return (
+          <div key={index} className="my-4 overflow-x-auto">
+            <table className="min-w-full border-collapse border border-border bg-card shadow-sm">
+              <thead>
+                <tr>
+                  {headers.map((header, i) => (
+                    <th key={i} className="border border-border px-4 py-3 bg-primary/5 text-left font-semibold text-foreground">
+                      {header}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {dataRows.map((row, rowIndex) => (
+                  <tr key={rowIndex} className={rowIndex % 2 === 0 ? 'bg-background' : 'bg-muted/20'}>
+                    {row.map((cell, cellIndex) => {
+                      let displayCell = cell;
+                      if (isPayoffMatrix && cell.includes(',')) {
+                        // Format payoff matrix cells nicely
+                        const [payoff1, payoff2] = cell.split(',');
+                        displayCell = `(${payoff1.trim()}, ${payoff2.trim()})`;
+                      }
+                      return (
+                        <td key={cellIndex} className={`border border-border px-4 py-3 text-foreground text-center ${cellIndex === 0 ? 'font-medium bg-muted/30' : ''}`}>
+                          {displayCell}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {isPayoffMatrix && (
+              <p className="text-xs text-muted-foreground mt-2 italic">
+                Format: (Firm A payoff, Firm B payoff) in millions of dollars
+              </p>
+            )}
+          </div>
+        );
+      }
+    }
+
+    // Check for simple tables (payoff matrices)
+    if (part.includes('|') && !part.includes('---')) {
+      const lines = part.trim().split('\n');
+      if (lines.length >= 2) {
+        return (
+          <div key={index} className="my-4 overflow-x-auto">
+            <table className="min-w-full border-collapse border border-border bg-card shadow-sm">
+              <tbody>
+                {lines.map((line, lineIndex) => {
+                  const cells = line.split('|').map(cell => cell.trim()).filter(cell => cell);
+                  return (
+                    <tr key={lineIndex} className={lineIndex === 0 ? 'bg-primary/5' : lineIndex % 2 === 0 ? 'bg-background' : 'bg-muted/20'}>
+                      {cells.map((cell, cellIndex) => {
+                        let displayCell = cell;
+                        // Check if this is a payoff matrix (has "Firm" in first row/column)
+                        const isPayoffMatrix = cells.some(c => c.toLowerCase().includes('firm')) ||
+                                               (lineIndex === 0 && cells.some(c => c.toLowerCase().includes('firm')));
+                        if (isPayoffMatrix && cell.includes(',')) {
+                          const [payoff1, payoff2] = cell.split(',');
+                          displayCell = `(${payoff1.trim()}, ${payoff2.trim()})`;
+                        }
+                        return (
+                          <td key={cellIndex} className={`border border-border px-4 py-3 text-foreground text-center ${lineIndex === 0 || cellIndex === 0 ? 'font-medium bg-muted/30' : ''}`}>
+                            {displayCell}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        );
+      }
+    }
+
+    // Regular text
+    return (
+      <p key={index} className="mb-4 text-foreground leading-relaxed">
+        {part}
+      </p>
+    );
+  });
+};
+
 export default function FRQPractice({ questions, title, onBack }: FRQPracticeProps) {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [showTips, setShowTips] = useState(false);
@@ -93,9 +200,9 @@ export default function FRQPractice({ questions, title, onBack }: FRQPracticePro
             <FileText className="size-4 text-muted-foreground" />
             <span className="text-sm font-semibold text-foreground">Total Points: {question.totalPoints}</span>
           </div>
-          <p className="text-foreground leading-relaxed whitespace-pre-wrap">
-            {question.prompt}
-          </p>
+          <div className="text-foreground leading-relaxed">
+            {renderFormattedText(question.prompt)}
+          </div>
         </div>
 
         {/* Question Parts */}
@@ -208,9 +315,9 @@ export default function FRQPractice({ questions, title, onBack }: FRQPracticePro
                   Sample High-Scoring Response:
                 </p>
                 <div className="bg-white rounded p-4 border border-blue-200">
-                  <p className="text-foreground leading-relaxed whitespace-pre-wrap">
-                    {question.sampleAnswer}
-                  </p>
+                  <div className="text-foreground leading-relaxed">
+                    {renderFormattedText(question.sampleAnswer)}
+                  </div>
                 </div>
               </div>
             )}
