@@ -8,7 +8,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { getOverallProgress, getQuizAverage, getAchievementsCount, getUserProgress, getRecentActivities } from '../../lib/progressService';
 import { getAllCourses } from '../../lib/courseService';
-import { Course, Activity } from '../../lib/types';
+import { getAllResources } from '../../lib/resourceService';
+import { Course, Activity, Resource } from '../../lib/types';
 import {
   TrendingUp,
   Calculator,
@@ -37,6 +38,7 @@ export default function Home() {
   const [enrolledCourses, setEnrolledCourses] = useState<Course[]>([]);
   const [userProgress, setUserProgress] = useState<any>({});
   const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
+  const [resources, setResources] = useState<Resource[]>([]);
 
   useEffect(() => {
     const loadStats = async () => {
@@ -60,6 +62,10 @@ export default function Home() {
           
           setUserProgress(userProgressData);
           setEnrolledCourses(enrolled);
+
+          // Load resources
+          const resourcesData = await getAllResources();
+          setResources(resourcesData);
         } catch (error) {
           console.error('Error loading stats:', error);
         }
@@ -203,48 +209,83 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <ResourceCard
-              title="Microeconomics Complete Notes"
-              type="PDF Document"
-              icon={<FileText className="size-5" />}
-              iconColor="bg-blue-50 text-blue-600"
-              downloads={1243}
-            />
-            <ResourceCard
-              title="Supply and Demand Analysis"
-              type="Video Tutorial"
-              icon={<Video className="size-5" />}
-              iconColor="bg-green-50 text-green-600"
-              downloads={892}
-            />
-            <ResourceCard
-              title="Macro Policy Case Studies"
-              type="PDF Document"
-              icon={<FileText className="size-5" />}
-              iconColor="bg-purple-50 text-purple-600"
-              downloads={756}
-            />
-            <ResourceCard
-              title="Statistical Analysis Guide"
-              type="Interactive Guide"
-              icon={<Library className="size-5" />}
-              iconColor="bg-orange-50 text-orange-600"
-              downloads={654}
-            />
-            <ResourceCard
-              title="Economic Models Explained"
-              type="Video Series"
-              icon={<Video className="size-5" />}
-              iconColor="bg-pink-50 text-pink-600"
-              downloads={987}
-            />
-            <ResourceCard
-              title="Exam Preparation Kit"
-              type="Study Bundle"
-              icon={<Target className="size-5" />}
-              iconColor="bg-indigo-50 text-indigo-600"
-              downloads={1432}
-            />
+            {resources.length > 0 ? (
+              resources.slice(0, 6).map((resource) => {
+                // Determine icon based on category
+                const getIconConfig = () => {
+                  switch (resource.category) {
+                    case 'Study Guides':
+                      return { icon: <FileText className="size-5" />, color: 'bg-blue-50 text-blue-600' };
+                    case 'Video Tutorials':
+                      return { icon: <Video className="size-5" />, color: 'bg-green-50 text-green-600' };
+                    case 'Practice Tests':
+                      return { icon: <Target className="size-5" />, color: 'bg-purple-50 text-purple-600' };
+                    case 'Interactive Guides':
+                      return { icon: <Library className="size-5" />, color: 'bg-orange-50 text-orange-600' };
+                    default:
+                      return { icon: <FileText className="size-5" />, color: 'bg-gray-50 text-gray-600' };
+                  }
+                };
+
+                const iconConfig = getIconConfig();
+
+                return (
+                  <ResourceCard
+                    key={resource.id}
+                    title={resource.title}
+                    type={resource.category}
+                    icon={iconConfig.icon}
+                    iconColor={iconConfig.color}
+                    downloads={resource.downloads}
+                  />
+                );
+              })
+            ) : (
+              <>
+                <ResourceCard
+                  title="Microeconomics Complete Notes"
+                  type="PDF Document"
+                  icon={<FileText className="size-5" />}
+                  iconColor="bg-blue-50 text-blue-600"
+                  downloads={1243}
+                />
+                <ResourceCard
+                  title="Supply and Demand Analysis"
+                  type="Video Tutorial"
+                  icon={<Video className="size-5" />}
+                  iconColor="bg-green-50 text-green-600"
+                  downloads={892}
+                />
+                <ResourceCard
+                  title="Macro Policy Case Studies"
+                  type="PDF Document"
+                  icon={<FileText className="size-5" />}
+                  iconColor="bg-purple-50 text-purple-600"
+                  downloads={756}
+                />
+                <ResourceCard
+                  title="Statistical Analysis Guide"
+                  type="Interactive Guide"
+                  icon={<Library className="size-5" />}
+                  iconColor="bg-orange-50 text-orange-600"
+                  downloads={654}
+                />
+                <ResourceCard
+                  title="Economic Models Explained"
+                  type="Video Series"
+                  icon={<Video className="size-5" />}
+                  iconColor="bg-pink-50 text-pink-600"
+                  downloads={987}
+                />
+                <ResourceCard
+                  title="Exam Preparation Kit"
+                  type="Study Bundle"
+                  icon={<Target className="size-5" />}
+                  iconColor="bg-indigo-50 text-indigo-600"
+                  downloads={1432}
+                />
+              </>
+            )}
           </div>
         </section>
 
