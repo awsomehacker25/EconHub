@@ -11,6 +11,7 @@ import AdminResources from './pages/AdminResources';
 import AdminSeedResources from './pages/AdminSeedResources';
 import AdminSessions from './pages/AdminSessions';
 import AdminSeedSessions from './pages/AdminSeedSessions';
+import AdminSessionRequests from './pages/AdminSessionRequests';
 import APMacro from './pages/APMacro';
 import APMicro from './pages/APMicro';
 import Schedule from './pages/Schedule';
@@ -26,6 +27,7 @@ export default function App() {
       <Route path="/admin/seed-resources" element={<AdminSeedResources />} />
       <Route path="/admin/sessions" element={<AdminSessions />} />
       <Route path="/admin/seed-sessions" element={<AdminSeedSessions />} />
+      <Route path="/admin/session-requests" element={<AdminSessionRequests />} />
       <Route
         path="/"
         element={

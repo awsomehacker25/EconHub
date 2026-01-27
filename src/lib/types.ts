@@ -124,3 +124,20 @@ export interface UserSessionAttendance {
   leftAt?: number;
   duration?: number; // actual time attended in minutes
 }
+
+export interface SessionRequest {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  type: 'Live Tutoring' | 'Group Study' | 'Office Hours' | 'Workshop';
+  subject: string;
+  topic: string;
+  preferredDate: string; // ISO date string
+  preferredTime: string; // HH:MM format
+  duration: number; // in minutes
+  additionalNotes?: string;
+  status: 'pending' | 'approved' | 'rejected' | 'scheduled';
+  createdAt: number;
+  updatedAt: number;
+}

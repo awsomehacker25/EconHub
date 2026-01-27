@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Calendar, Clock, Users, Video, ChevronRight, RefreshCw, X, MapPin, Link as LinkIcon } from 'lucide-react';
+import { Calendar, Clock, Users, Video, ChevronRight, RefreshCw, X, MapPin, Link as LinkIcon, Send } from 'lucide-react';
 import { Header } from '../components/Header';
-import { getUpcomingSessions, getWeeklySessions, getUserWeeklyStats, joinSession, leaveSession } from '../../lib/scheduleService';
+import { getUpcomingSessions, getWeeklySessions, getUserWeeklyStats, joinSession, leaveSession, requestSession } from '../../lib/scheduleService';
 import { useAuth } from '../../contexts/AuthContext';
-import { Session } from '../../lib/types';
+import { Session, SessionRequest } from '../../lib/types';
 
 export default function Schedule() {
   const { user } = useAuth();
@@ -14,6 +14,17 @@ export default function Schedule() {
   const [joiningSession, setJoiningSession] = useState<string | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
+  const [showRequestModal, setShowRequestModal] = useState(false);
+  const [requestingSession, setRequestingSession] = useState(false);
+  const [requestForm, setRequestForm] = useState({
+    type: 'Live Tutoring' as SessionRequest['type'],
+    subject: '',
+    topic: '',
+    preferredDate: '',
+    preferredTime: '',
+    duration: 60,
+    additionalNotes: ''
+  });
 
   const parseLocalDate = (dateString: string) => {
     const [year, month, day] = dateString.split('-').map(Number);
@@ -97,6 +108,50 @@ export default function Schedule() {
       loadData(); // Refresh data
     } catch (error: any) {
       alert(error.message || 'Failed to leave session');
+    }
+  };
+
+  const handleRequestSession = async () => {
+    if (!user) {
+      alert('Please log in to request a session');
+      return;
+    }
+
+    if (!requestForm.subject.trim() || !requestForm.topic.trim() || !requestForm.preferredDate || !requestForm.preferredTime) {
+      alert('Please fill in all required fields');
+      return;
+    }
+
+    setRequestingSession(true);
+    try {
+      await requestSession({
+        userId: user.uid,
+        userName: user.displayName || user.email || 'Anonymous',
+        userEmail: user.email || '',
+        type: requestForm.type,
+        subject: requestForm.subject.trim(),
+        topic: requestForm.topic.trim(),
+        preferredDate: requestForm.preferredDate,
+        preferredTime: requestForm.preferredTime,
+        duration: requestForm.duration,
+        additionalNotes: requestForm.additionalNotes.trim()
+      });
+
+      alert('Session request submitted successfully! We will review your request and get back to you soon.');
+      setShowRequestModal(false);
+      setRequestForm({
+        type: 'Live Tutoring',
+        subject: '',
+        topic: '',
+        preferredDate: '',
+        preferredTime: '',
+        duration: 60,
+        additionalNotes: ''
+      });
+    } catch (error: any) {
+      alert(error.message || 'Failed to submit session request');
+    } finally {
+      setRequestingSession(false);
     }
   };
 
@@ -364,7 +419,10 @@ export default function Schedule() {
                 <p className="text-sm text-blue-100 mb-4">
                   Request a private tutoring session or suggest a study group topic.
                 </p>
-                <button className="w-full px-4 py-2 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors flex items-center justify-center gap-2">
+                <button 
+                  onClick={() => setShowRequestModal(true)}
+                  className="w-full px-4 py-2 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors flex items-center justify-center gap-2"
+                >
                   Request Session
                   <ChevronRight className="size-4" />
                 </button>
@@ -485,6 +543,135 @@ export default function Schedule() {
                   className="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg hover:bg-muted transition-colors"
                 >
                   Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Request Session Modal */}
+      {showRequestModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-card border border-border rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex items-start justify-between mb-6">
+                <div>
+                  <h2 className="text-xl font-semibold text-foreground mb-1">Request a Session</h2>
+                  <p className="text-muted-foreground">Submit a request for a tutoring session or study group</p>
+                </div>
+                <button
+                  onClick={() => setShowRequestModal(false)}
+                  className="p-2 hover:bg-muted rounded-lg transition-colors"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Session Type</label>
+                  <select
+                    value={requestForm.type}
+                    onChange={(e) => setRequestForm(prev => ({ ...prev, type: e.target.value as SessionRequest['type'] }))}
+                    className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  >
+                    <option value="Live Tutoring">Live Tutoring</option>
+                    <option value="Group Study">Group Study</option>
+                    <option value="Office Hours">Office Hours</option>
+                    <option value="Workshop">Workshop</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Subject *</label>
+                  <input
+                    type="text"
+                    value={requestForm.subject}
+                    onChange={(e) => setRequestForm(prev => ({ ...prev, subject: e.target.value }))}
+                    placeholder="e.g., AP Macroeconomics, Microeconomics"
+                    className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Topic *</label>
+                  <input
+                    type="text"
+                    value={requestForm.topic}
+                    onChange={(e) => setRequestForm(prev => ({ ...prev, topic: e.target.value }))}
+                    placeholder="e.g., Supply and Demand, Fiscal Policy"
+                    className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                    required
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">Preferred Date *</label>
+                    <input
+                      type="date"
+                      value={requestForm.preferredDate}
+                      onChange={(e) => setRequestForm(prev => ({ ...prev, preferredDate: e.target.value }))}
+                      min={new Date().toISOString().split('T')[0]}
+                      className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-2">Preferred Time *</label>
+                    <input
+                      type="time"
+                      value={requestForm.preferredTime}
+                      onChange={(e) => setRequestForm(prev => ({ ...prev, preferredTime: e.target.value }))}
+                      className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Duration (minutes)</label>
+                  <select
+                    value={requestForm.duration}
+                    onChange={(e) => setRequestForm(prev => ({ ...prev, duration: parseInt(e.target.value) }))}
+                    className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  >
+                    <option value={30}>30 minutes</option>
+                    <option value={60}>60 minutes</option>
+                    <option value={90}>90 minutes</option>
+                    <option value={120}>120 minutes</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">Additional Notes</label>
+                  <textarea
+                    value={requestForm.additionalNotes}
+                    onChange={(e) => setRequestForm(prev => ({ ...prev, additionalNotes: e.target.value }))}
+                    placeholder="Any specific requirements or questions..."
+                    rows={3}
+                    className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <button
+                  onClick={handleRequestSession}
+                  disabled={requestingSession}
+                  className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+                >
+                  {requestingSession ? 'Submitting...' : 'Submit Request'}
+                  <Send className="size-4" />
+                </button>
+                <button
+                  onClick={() => setShowRequestModal(false)}
+                  className="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg hover:bg-muted transition-colors"
+                >
+                  Cancel
                 </button>
               </div>
             </div>

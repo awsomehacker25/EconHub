@@ -1,6 +1,6 @@
 import { ref, get, set, update, push, remove, query, orderByChild, startAt, endAt } from 'firebase/database';
 import { database } from './firebase';
-import { Session, UserSessionAttendance } from './types';
+import { Session, UserSessionAttendance, SessionRequest } from './types';
 
 // Sessions CRUD operations
 
@@ -209,6 +209,58 @@ export const getUserWeeklyStats = async (userId: string, startDate: string, endD
     };
   } catch (error) {
     console.error('Error fetching user weekly stats:', error);
+    throw error;
+  }
+};
+
+export const requestSession = async (request: Omit<SessionRequest, 'id' | 'status' | 'createdAt' | 'updatedAt'>): Promise<string> => {
+  try {
+    const requestsRef = ref(database, 'sessionRequests');
+    const newRequestRef = push(requestsRef);
+    const timestamp = Date.now();
+
+    await set(newRequestRef, {
+      ...request,
+      status: 'pending',
+      createdAt: timestamp,
+      updatedAt: timestamp
+    });
+
+    return newRequestRef.key!;
+  } catch (error) {
+    console.error('Error requesting session:', error);
+    throw error;
+  }
+};
+
+export const getAllSessionRequests = async (): Promise<SessionRequest[]> => {
+  try {
+    const requestsRef = ref(database, 'sessionRequests');
+    const snapshot = await get(requestsRef);
+
+    if (snapshot.exists()) {
+      const requestsData = snapshot.val();
+      return Object.keys(requestsData).map(key => ({
+        id: key,
+        ...requestsData[key]
+      }));
+    }
+    return [];
+  } catch (error) {
+    console.error('Error fetching session requests:', error);
+    throw error;
+  }
+};
+
+export const updateSessionRequestStatus = async (requestId: string, status: SessionRequest['status']): Promise<void> => {
+  try {
+    const requestRef = ref(database, `sessionRequests/${requestId}`);
+    await update(requestRef, {
+      status,
+      updatedAt: Date.now()
+    });
+  } catch (error) {
+    console.error('Error updating session request status:', error);
     throw error;
   }
 };
