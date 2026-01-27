@@ -20,6 +20,13 @@ export default function Schedule() {
     return new Date(year, month - 1, day);
   };
 
+  const formatLocalDate = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
   const loadData = async () => {
     setLoading(true);
     try {
@@ -29,12 +36,12 @@ export default function Schedule() {
 
       // Get this week's sessions for the schedule overview
       const now = new Date();
-      const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
+      const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
       const endOfWeek = new Date(startOfWeek);
       endOfWeek.setDate(startOfWeek.getDate() + 6);
 
-      const startDate = startOfWeek.toISOString().split('T')[0];
-      const endDate = endOfWeek.toISOString().split('T')[0];
+      const startDate = formatLocalDate(startOfWeek);
+      const endDate = formatLocalDate(endOfWeek);
 
       const weekSessions = await getWeeklySessions(startDate, endDate);
 
@@ -132,7 +139,9 @@ export default function Schedule() {
 
   const formatSessionTime = (session: Session) => {
     const date = parseLocalDate(session.date);
-    const today = parseLocalDate(new Date().toISOString().split('T')[0]);
+    // Use local date for today/tomorrow calculations
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
 
