@@ -59,25 +59,19 @@ export default function APMicro() {
   const cramSheets = [
     {
       title: 'Determinants of Supply & Demand',
-      rating: 5.0,
-      reviews: 1200,
-      studiedBy: 'Studied by 5.6k people',
+      description: 'Key factors that shift supply and demand curves',
       icon: '📊',
       id: 'micro-supply-demand'
     },
     {
       title: 'AP Micro Formula Sheet (FIF)',
-      rating: 5.0,
-      reviews: 987,
-      studiedBy: 'Studied by 4.2k people',
+      description: 'Essential formulas for cost, revenue, and profit calculations',
       icon: '📐',
       id: 'micro-cost-curves'
     },
     {
       title: 'Graphs to Know for AP Microeconomics (FIF)',
-      rating: 4.9,
-      reviews: 856,
-      studiedBy: 'Studied by 3.7k people',
+      description: 'Important graphs for market structures and firm behavior',
       icon: '📈',
       id: 'micro-market-structures'
     },
@@ -86,9 +80,6 @@ export default function APMicro() {
   const studyGuides = [
     {
       title: 'AP Microeconomics Ultimate Guide',
-      rating: 4.8,
-      pages: 178,
-      studiedBy: 'Studied by 8.6k people',
     }
   ];
 
@@ -402,15 +393,7 @@ export default function APMicro() {
                     <div className="flex-1">
                       <h3 className="mb-1 text-foreground">{sheet.title}</h3>
                       <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <Star className="size-4 fill-yellow-400 text-yellow-400" />
-                          {sheet.rating}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Eye className="size-4" />
-                          {sheet.reviews}
-                        </span>
-                        <span>• {sheet.studiedBy}</span>
+                        <span>{sheet.description}</span>
                       </div>
                     </div>
                   </div>
@@ -456,12 +439,7 @@ export default function APMicro() {
                       <div className="flex-1">
                         <h4 className="mb-1 text-foreground">{guide.title}</h4>
                         <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <Star className="size-3 fill-yellow-400 text-yellow-400" />
-                            {guide.rating}
-                          </span>
-                          <span>{guide.pages}</span>
-                          <span>• {guide.studiedBy}</span>
+                          <span>Comprehensive study guide</span>
                         </div>
                       </div>
                     </button>

@@ -141,3 +141,49 @@ export interface SessionRequest {
   createdAt: number;
   updatedAt: number;
 }
+
+// Community types
+export interface Discussion {
+  id: string;
+  title: string;
+  content: string;
+  authorId: string;
+  authorName: string;
+  authorAvatar?: string;
+  category: string;
+  tags?: string[];
+  likes: number;
+  likedBy: string[]; // array of user IDs who liked
+  commentCount: number;
+  createdAt: number;
+  updatedAt: number;
+  contentUpdatedAt?: number; // tracks when content/title/category was last edited
+  isHot?: boolean;
+  score?: number; // for sorting algorithms
+}
+
+export interface Comment {
+  id: string;
+  discussionId: string;
+  content: string;
+  authorId: string;
+  authorName: string;
+  authorAvatar?: string;
+  likes: number;
+  likedBy: string[]; // array of user IDs who liked
+  parentId?: string; // for nested comments
+  createdAt: number;
+  updatedAt: number;
+  contentUpdatedAt?: number; // tracks when content was last edited
+}
+
+export interface UserStats {
+  userId: string;
+  userName: string;
+  avatar?: string;
+  posts: number;
+  comments: number;
+  likesReceived: number;
+  rank: string;
+  score: number; // calculated score for ranking
+}

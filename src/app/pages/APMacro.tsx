@@ -59,25 +59,19 @@ export default function APMacro() {
   const cramSheets = [
     {
       title: 'Fiscal and Monetary Policy Charts',
-      rating: 5.0,
-      reviews: 1350,
-      studiedBy: 'Studied by 6.2k people',
+      description: 'Essential charts for understanding fiscal and monetary policy',
       icon: '💰',
       id: 'fiscal-monetary-charts'
     },
     {
       title: 'AP Macro Formula Sheet (FIF)',
-      rating: 5.0,
-      reviews: 1120,
-      studiedBy: 'Studied by 5.1k people',
+      description: 'Key formulas and equations for AP Macroeconomics',
       icon: '📐',
       id: 'formulas'
     },
     {
       title: 'Key Graphs for AP Macroeconomics (FIF)',
-      rating: 4.9,
-      reviews: 945,
-      studiedBy: 'Studied by 4.3k people',
+      description: 'Important graphs and visual representations',
       icon: '📊',
       id: 'key-graphs'
     },
@@ -86,9 +80,6 @@ export default function APMacro() {
   const studyGuides = [
     {
       title: 'AP Macroeconomics Ultimate Guide',
-      rating: 4.9,
-      pages: 192,
-      studiedBy: 'Studied by 9.8k people',
     },
   ];
 
@@ -341,15 +332,7 @@ export default function APMacro() {
                     <div className="flex-1">
                       <h3 className="mb-1 text-foreground">{sheet.title}</h3>
                       <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <Star className="size-4 fill-yellow-400 text-yellow-400" />
-                          {sheet.rating}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Eye className="size-4" />
-                          {sheet.reviews}
-                        </span>
-                        <span>• {sheet.studiedBy}</span>
+                        <span>{sheet.description}</span>
                       </div>
                     </div>
                   </div>
@@ -398,12 +381,7 @@ export default function APMacro() {
                       <div className="flex-1">
                         <h4 className="mb-1 text-foreground">{guide.title}</h4>
                         <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <Star className="size-3 fill-yellow-400 text-yellow-400" />
-                            {guide.rating}
-                          </span>
-                          <span>{guide.pages}</span>
-                          <span>• {guide.studiedBy}</span>
+                          <span>Comprehensive study guide</span>
                         </div>
                       </div>
                     </button>
