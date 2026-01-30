@@ -1,17 +1,44 @@
 import { Search, Bell, User, Menu, Sun, Moon, LogOut } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import { useAuth } from '../../contexts/AuthContext';
+import { getRecentActivities } from '../../lib/progressService';
+import { Activity } from '../../lib/types';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from './ui/dialog';
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
   const { theme, setTheme } = useTheme();
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
   const isActive = (path: string) => location.pathname === path;
+
+  useEffect(() => {
+    const loadActivities = async () => {
+      if (user) {
+        try {
+          const activities = await getRecentActivities(user.uid, 5); // Get last 5 activities
+          setRecentActivities(activities);
+        } catch (error) {
+          console.error('Error loading activities:', error);
+        }
+      }
+    };
+
+    loadActivities();
+  }, [user]);
 
   const handleLogout = async () => {
     try {
@@ -109,10 +136,106 @@ export function Header() {
               <Moon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-5 text-muted-foreground rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
               <span className="sr-only">Toggle theme</span>
             </button>
-            <button className="p-3 hover:bg-muted rounded-lg transition-colors relative flex items-center justify-center w-11 h-11">
-              <Bell className="size-5 text-muted-foreground" />
-              <span className="absolute top-1 right-1 size-2 bg-destructive rounded-full"></span>
-            </button>
+            <Dialog open={showNotifications} onOpenChange={setShowNotifications}>
+              <DialogTrigger asChild>
+                <button className="p-3 hover:bg-muted rounded-lg transition-colors relative flex items-center justify-center w-11 h-11">
+                  <Bell className="size-5 text-muted-foreground" />
+                  {recentActivities.length > 0 && (
+                    <span className="absolute top-1 right-1 size-2 bg-destructive rounded-full"></span>
+                  )}
+                </button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[400px]">
+                <DialogHeader>
+                  <DialogTitle>Recent Activity</DialogTitle>
+                  <DialogDescription>
+                    Your latest actions across the platform
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-3 max-h-96 overflow-y-auto">
+                  {recentActivities.length > 0 ? (
+                    recentActivities.map((activity) => {
+                      const getActivityText = () => {
+                        switch (activity.type) {
+                          case 'lesson_and_quiz':
+                            return `Completed lesson & quiz - ${activity.lessonTitle}`;
+                          case 'quiz_completed':
+                            return `Completed quiz${activity.lessonTitle ? ` - ${activity.lessonTitle}` : ''}`;
+                          case 'lesson_completed':
+                            return `Completed lesson${activity.lessonTitle ? ` - ${activity.lessonTitle}` : ''}`;
+                          case 'course_completed':
+                            return 'Completed course';
+                          case 'course_started':
+                            return 'Started course';
+                          case 'discussion_created':
+                            return `Created discussion: ${activity.discussionTitle}`;
+                          case 'comment_created':
+                            return `Commented on: ${activity.discussionTitle}`;
+                          case 'discussion_liked':
+                            return `Liked discussion: ${activity.discussionTitle}`;
+                          case 'comment_liked':
+                            return `Liked comment in: ${activity.discussionTitle}`;
+                          case 'resource_downloaded':
+                            return `Downloaded: ${activity.resourceTitle}`;
+                          case 'session_joined':
+                            return `Joined session: ${activity.sessionTitle}`;
+                          default:
+                            return 'Activity';
+                        }
+                      };
+
+                      const getTimeAgo = (timestamp: number) => {
+                        const now = new Date();
+                        const activityDate = new Date(timestamp);
+                        const diff = now.getTime() - timestamp;
+                        const hours = Math.floor(diff / (1000 * 60 * 60));
+                        const days = Math.floor(hours / 24);
+
+                        // Format time as HH:MM AM/PM
+                        const formatTime = (date: Date) => {
+                          const hours = date.getHours();
+                          const minutes = date.getMinutes();
+                          const ampm = hours >= 12 ? 'PM' : 'AM';
+                          const displayHours = hours % 12 || 12;
+                          const displayMinutes = minutes.toString().padStart(2, '0');
+                          return `${displayHours}:${displayMinutes} ${ampm}`;
+                        };
+
+                        if (days === 0) {
+                          // Today
+                          return `Today at ${formatTime(activityDate)}`;
+                        } else if (days === 1) {
+                          // Yesterday
+                          return `Yesterday at ${formatTime(activityDate)}`;
+                        } else if (days < 7) {
+                          // This week
+                          return `${days}d ago`;
+                        } else {
+                          // Older - show date
+                          const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                                            'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                          const month = monthNames[activityDate.getMonth()];
+                          const day = activityDate.getDate();
+                          return `${month} ${day}`;
+                        }
+                      };
+
+                      return (
+                        <div key={activity.id} className="p-3 bg-muted/50 rounded-lg">
+                          <p className="text-sm text-foreground mb-1">{getActivityText()}</p>
+                          <p className="text-xs text-muted-foreground">{getTimeAgo(activity.timestamp)}</p>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="text-center py-6">
+                      <Bell className="size-8 text-muted-foreground mx-auto mb-2" />
+                      <p className="text-sm text-muted-foreground">No recent activity</p>
+                    </div>
+                  )}
+                </div>
+              </DialogContent>
+            </Dialog>
             <button className="p-3 hover:bg-muted rounded-lg transition-colors flex items-center justify-center w-11 h-11">
               <User className="size-5 text-muted-foreground" />
             </button>

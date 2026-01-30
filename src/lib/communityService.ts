@@ -1,6 +1,7 @@
 import { ref, get, set, update, push, remove, query, orderByChild, limitToLast, onValue } from 'firebase/database';
 import { database } from './firebase';
 import { Discussion, Comment, UserStats } from './types';
+import { logActivity } from './progressService';
 
 // Discussions CRUD operations
 
@@ -90,6 +91,14 @@ export const createDiscussion = async (discussion: Omit<Discussion, 'id' | 'crea
 
     await set(newDiscussionRef, discussionData);
 
+    // Log activity
+    await logActivity({
+      userId: discussion.authorId,
+      type: 'discussion_created',
+      discussionId: newDiscussionRef.key!,
+      discussionTitle: discussion.title
+    });
+
     return newDiscussionRef.key!;
   } catch (error) {
     console.error('Error creating discussion:', error);
@@ -140,6 +149,14 @@ export const likeDiscussion = async (discussionId: string, userId: string): Prom
         await update(discussionRef, {
           likedBy: newLikedBy,
           likes: newLikedBy.length
+        });
+
+        // Log activity
+        await logActivity({
+          userId,
+          type: 'discussion_liked',
+          discussionId,
+          discussionTitle: discussion.title
         });
       }
     }
@@ -232,6 +249,15 @@ export const createComment = async (comment: Omit<Comment, 'id' | 'createdAt' | 
       await update(discussionRef, {
         commentCount: (discussion.commentCount || 0) + 1
       });
+
+      // Log activity
+      await logActivity({
+        userId: comment.authorId,
+        type: 'comment_created',
+        discussionId: comment.discussionId,
+        discussionTitle: discussion.title,
+        commentId: newCommentRef.key!
+      });
     }
 
     return newCommentRef.key!;
@@ -265,6 +291,20 @@ export const likeComment = async (commentId: string, userId: string): Promise<vo
           likedBy: newLikedBy,
           likes: newLikedBy.length
         });
+
+        // Get discussion info for activity logging
+        const discussionRef = ref(database, `discussions/${comment.discussionId}`);
+        const discussionSnapshot = await get(discussionRef);
+        if (discussionSnapshot.exists()) {
+          const discussion = discussionSnapshot.val();
+          await logActivity({
+            userId,
+            type: 'comment_liked',
+            discussionId: comment.discussionId,
+            discussionTitle: discussion.title,
+            commentId
+          });
+        }
       }
     }
   } catch (error) {

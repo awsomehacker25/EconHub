@@ -1,6 +1,7 @@
 import { ref, get, set, update, push, remove } from 'firebase/database';
 import { database } from './firebase';
 import { Resource } from './types';
+import { logActivity } from './progressService';
 
 // Resources CRUD operations
 
@@ -83,11 +84,21 @@ export const deleteResource = async (resourceId: string): Promise<void> => {
   }
 };
 
-export const incrementDownloadCount = async (resourceId: string): Promise<void> => {
+export const incrementDownloadCount = async (resourceId: string, userId?: string): Promise<void> => {
   try {
     const resource = await getResourceById(resourceId);
     if (resource) {
       await updateResource(resourceId, { downloads: resource.downloads + 1 });
+
+      // Log activity if userId provided
+      if (userId) {
+        await logActivity({
+          userId,
+          type: 'resource_downloaded',
+          resourceId,
+          resourceTitle: resource.title
+        });
+      }
     }
   } catch (error) {
     console.error('Error incrementing download count:', error);

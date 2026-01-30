@@ -9,6 +9,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { getOverallProgress, getQuizAverage, getAchievementsCount, getUserProgress, getRecentActivities } from '../../lib/progressService';
 import { getAllCourses } from '../../lib/courseService';
 import { getAllResources } from '../../lib/resourceService';
+import { getAllDiscussions } from '../../lib/communityService';
+import { getAllSessions, getUpcomingSessions } from '../../lib/scheduleService';
 import { Course, Activity, Resource } from '../../lib/types';
 import {
   TrendingUp,
@@ -21,7 +23,9 @@ import {
   Target,
   Award,
   GraduationCap,
-  Brain
+  Brain,
+  MessageCircle,
+  Calendar
 } from 'lucide-react';
 
 export default function Home() {
@@ -31,7 +35,13 @@ export default function Home() {
     totalCourses: 0,
     coursesInProgress: 0,
     coursesCompleted: 0,
-    averageProgress: 0
+    averageProgress: 0,
+    totalDiscussions: 0,
+    totalComments: 0,
+    totalResources: 0,
+    totalDownloads: 0,
+    upcomingSessions: 0,
+    joinedSessions: 0
   });
   const [quizAverage, setQuizAverage] = useState(0);
   const [achievementsCount, setAchievementsCount] = useState(0);
@@ -39,33 +49,65 @@ export default function Home() {
   const [userProgress, setUserProgress] = useState<any>({});
   const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
-
+  const [allCourses, setAllCourses] = useState<Course[]>([]);
+  const [allDiscussions, setAllDiscussions] = useState<any[]>([]);
   useEffect(() => {
     const loadStats = async () => {
       if (currentUser) {
         try {
-          const progressStats = await getOverallProgress(currentUser.uid);
-          const quizAvg = await getQuizAverage(currentUser.uid);
-          const achievements = await getAchievementsCount(currentUser.uid);
-          const activities = await getRecentActivities(currentUser.uid);
-          
-          setStats(progressStats);
-          setQuizAverage(quizAvg);
-          setAchievementsCount(achievements);
-          setRecentActivities(activities);
-          
-          // Load enrolled courses
-          const userProgressData = await getUserProgress(currentUser.uid);
-          const allCourses = await getAllCourses();
-          const enrolledCourseIds = Object.keys(userProgressData);
-          const enrolled = allCourses.filter((course: Course) => enrolledCourseIds.includes(course.id));
-          
-          setUserProgress(userProgressData);
-          setEnrolledCourses(enrolled);
+        const [
+          progressStats,
+          quizAvg,
+          achievements,
+          activities,
+          allCourses,
+          allResources,
+          allDiscussions,
+          allSessions,
+          upcomingSessions
+        ] = await Promise.all([
+          getOverallProgress(currentUser.uid),
+          getQuizAverage(currentUser.uid),
+          getAchievementsCount(currentUser.uid),
+          getRecentActivities(currentUser.uid),
+          getAllCourses(),
+          getAllResources(),
+          getAllDiscussions(),
+          getAllSessions(),
+          getUpcomingSessions()
+        ]);
 
-          // Load resources
-          const resourcesData = await getAllResources();
-          setResources(resourcesData);
+        // Calculate community stats
+        const totalComments = allDiscussions.reduce((sum, d) => sum + d.commentCount, 0);
+        const totalDownloads = allResources.reduce((sum, r) => sum + r.downloads, 0);
+        const joinedSessions = allSessions.filter(s => s.participants.includes(currentUser.uid)).length;
+
+        setStats({
+          ...progressStats,
+          totalDiscussions: allDiscussions.length,
+          totalComments,
+          totalResources: allResources.length,
+          totalDownloads,
+          upcomingSessions: upcomingSessions.length,
+          joinedSessions
+        });
+        
+        setQuizAverage(quizAvg);
+        setAchievementsCount(achievements);
+        setRecentActivities(activities);
+        
+        // Load enrolled courses
+        const userProgressData = await getUserProgress(currentUser.uid);
+        const enrolledCourseIds = Object.keys(userProgressData);
+        const enrolled = allCourses.filter((course: Course) => enrolledCourseIds.includes(course.id));
+        
+        setUserProgress(userProgressData);
+        setEnrolledCourses(enrolled);
+
+        // Load resources
+        setResources(allResources);
+        setAllCourses(allCourses);
+        setAllDiscussions(allDiscussions);
         } catch (error) {
           console.error('Error loading stats:', error);
         }
@@ -89,12 +131,12 @@ export default function Home() {
                 and master economic principles at your own pace.
               </p>
               <div className="flex flex-wrap gap-3">
-                <button className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">
+                <Link to="/courses" className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors inline-block">
                   Resume Learning
-                </button>
-                <button className="px-6 py-3 bg-blue-700 text-white rounded-lg hover:bg-blue-600 transition-colors border border-blue-500">
+                </Link>
+                <Link to="/schedule" className="px-6 py-3 bg-blue-700 text-white rounded-lg hover:bg-blue-600 transition-colors border border-blue-500 inline-block">
                   View Schedule
-                </button>
+                </Link>
               </div>
             </div>
           </div>
@@ -102,7 +144,7 @@ export default function Home() {
 
         {/* Stats Overview */}
         <section className="mb-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
             <StatCard
               title="Courses Enrolled"
               value={stats.totalCourses.toString()}
@@ -128,12 +170,28 @@ export default function Home() {
               iconColor="bg-purple-50 text-purple-600"
             />
             <StatCard
-              title="Achievements"
-              value={achievementsCount.toString()}
-              change={achievementsCount > 0 ? `${achievementsCount} earned` : "Start learning"}
+              title="Discussions"
+              value={stats.totalDiscussions.toString()}
+              change={`${stats.totalComments} comments`}
               changeType="positive"
-              icon={<Award className="size-5" />}
-              iconColor="bg-orange-50 text-orange-600"
+              icon={<MessageCircle className="size-5" />}
+              iconColor="bg-indigo-50 text-indigo-600"
+            />
+            <StatCard
+              title="Resources"
+              value={stats.totalResources.toString()}
+              change={`${stats.totalDownloads} downloads`}
+              changeType="positive"
+              icon={<FileText className="size-5" />}
+              iconColor="bg-teal-50 text-teal-600"
+            />
+            <StatCard
+              title="Sessions"
+              value={stats.joinedSessions.toString()}
+              change={`${stats.upcomingSessions} upcoming`}
+              changeType="positive"
+              icon={<Calendar className="size-5" />}
+              iconColor="bg-pink-50 text-pink-600"
             />
           </div>
         </section>
@@ -289,6 +347,163 @@ export default function Home() {
           </div>
         </section>
 
+        {/* AP Hub Section */}
+        <section className="mb-12">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-foreground">AP Economics Hub</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                Prepare for your AP Micro and Macro exams
+              </p>
+            </div>
+            <Link to="/courses" className="text-sm text-primary hover:underline">
+              View All AP Prep
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-card border border-border rounded-lg p-6 hover:shadow-md transition-all">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="p-3 bg-blue-50 text-blue-600 rounded-lg">
+                  <Calculator className="size-6" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-foreground">AP Microeconomics</h3>
+                  <p className="text-sm text-muted-foreground">Comprehensive preparation covering supply and demand, market structures, consumer behavior, and production costs with real-world applications</p>
+                </div>
+              </div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="text-sm text-muted-foreground">
+                  <span className="font-medium">6 lessons</span> • <span>1 practice exam</span>
+                </div>
+                <div className="text-sm text-green-600 font-medium">Intermediate</div>
+              </div>
+              <Link 
+                to="/ap-micro" 
+                className="w-full inline-flex items-center justify-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+              >
+                Start AP Micro Prep
+              </Link>
+            </div>
+
+            <div className="bg-card border border-border rounded-lg p-6 hover:shadow-md transition-all">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="p-3 bg-green-50 text-green-600 rounded-lg">
+                  <TrendingUp className="size-6" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-foreground">AP Macroeconomics</h3>
+                  <p className="text-sm text-muted-foreground">In-depth study of national economies, fiscal and monetary policy, inflation, unemployment, and international trade dynamics</p>
+                </div>
+              </div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="text-sm text-muted-foreground">
+                  <span className="font-medium">6 lessons</span> • <span>1 practice exam</span>
+                </div>
+                <div className="text-sm text-green-600 font-medium">Intermediate</div>
+              </div>
+              <Link 
+                to="/ap-macro" 
+                className="w-full inline-flex items-center justify-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+              >
+                Start AP Macro Prep
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Community Preview */}
+        <section className="mb-12">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-foreground">Community Discussions</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                Join the conversation with fellow economics students
+              </p>
+            </div>
+            <Link to="/community" className="text-sm text-primary hover:underline">
+              View All Discussions
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {allDiscussions.length > 0 ? (
+              allDiscussions
+                .sort((a, b) => b.createdAt - a.createdAt) // Sort by newest first
+                .slice(0, 2) // Show only 2 most recent
+                .map((discussion) => (
+                  <div key={discussion.id} className="bg-card border border-border rounded-lg p-6 hover:shadow-md transition-all">
+                    <div className="flex items-start gap-4">
+                      <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                        <MessageCircle className="size-5" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-foreground mb-2 line-clamp-2">{discussion.title}</h3>
+                        <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                          {discussion.content}
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                            <span>by {discussion.authorName}</span>
+                            <span>{discussion.commentCount} replies</span>
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {(() => {
+                              const now = Date.now();
+                              const diff = now - discussion.createdAt;
+                              const minutes = Math.floor(diff / (1000 * 60));
+                              const hours = Math.floor(diff / (1000 * 60 * 60));
+                              const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+                              if (minutes < 60) return `${minutes}m ago`;
+                              if (hours < 24) return `${hours}h ago`;
+                              return `${days}d ago`;
+                            })()}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))
+            ) : (
+              <>
+                <div className="bg-card border border-border rounded-lg p-6 hover:shadow-md transition-all">
+                  <div className="flex items-start gap-4">
+                    <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                      <MessageCircle className="size-5" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-foreground mb-2">Welcome to the Community</h3>
+                      <p className="text-sm text-muted-foreground mb-3">
+                        Be the first to start a discussion and help fellow students learn economics.
+                      </p>
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                        <span>No discussions yet</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-card border border-border rounded-lg p-6 hover:shadow-md transition-all">
+                  <div className="flex items-start gap-4">
+                    <div className="p-2 bg-green-50 text-green-600 rounded-lg">
+                      <Users className="size-5" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-foreground mb-2">Join Study Groups</h3>
+                      <p className="text-sm text-muted-foreground mb-3">
+                        Connect with other students for collaborative learning and study sessions.
+                      </p>
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                        <span>Coming soon</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+
         {/* Recent Activity */}
         <section className="mb-12">
           <h2 className="mb-6 text-foreground">Recent Activity</h2>
@@ -345,20 +560,57 @@ export default function Home() {
                         return 'Completed course';
                       case 'course_started':
                         return 'Started course';
+                      case 'discussion_created':
+                        return `Created discussion: ${activity.discussionTitle}`;
+                      case 'comment_created':
+                        return `Commented on: ${activity.discussionTitle}`;
+                      case 'discussion_liked':
+                        return `Liked discussion: ${activity.discussionTitle}`;
+                      case 'comment_liked':
+                        return `Liked comment in: ${activity.discussionTitle}`;
+                      case 'resource_downloaded':
+                        return `Downloaded: ${activity.resourceTitle}`;
+                      case 'session_joined':
+                        return `Joined session: ${activity.sessionTitle}`;
                       default:
                         return 'Activity';
                     }
                   };
 
                   const getTimeAgo = (timestamp: number) => {
-                    const now = Date.now();
-                    const diff = now - timestamp;
+                    const now = new Date();
+                    const activityDate = new Date(timestamp);
+                    const diff = now.getTime() - timestamp;
                     const hours = Math.floor(diff / (1000 * 60 * 60));
                     const days = Math.floor(hours / 24);
 
-                    if (days > 0) return `${days} day${days > 1 ? 's' : ''} ago`;
-                    if (hours > 0) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
-                    return 'Just now';
+                    // Format time as HH:MM AM/PM
+                    const formatTime = (date: Date) => {
+                      const hours = date.getHours();
+                      const minutes = date.getMinutes();
+                      const ampm = hours >= 12 ? 'PM' : 'AM';
+                      const displayHours = hours % 12 || 12;
+                      const displayMinutes = minutes.toString().padStart(2, '0');
+                      return `${displayHours}:${displayMinutes} ${ampm}`;
+                    };
+
+                    if (days === 0) {
+                      // Today
+                      return `Today at ${formatTime(activityDate)}`;
+                    } else if (days === 1) {
+                      // Yesterday
+                      return `Yesterday at ${formatTime(activityDate)}`;
+                    } else if (days < 7) {
+                      // This week
+                      return `${days} days ago`;
+                    } else {
+                      // Older - show date
+                      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                                        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                      const month = monthNames[activityDate.getMonth()];
+                      const day = activityDate.getDate();
+                      return `${month} ${day} at ${formatTime(activityDate)}`;
+                    }
                   };
 
                   return (

@@ -70,11 +70,18 @@ export interface UserCourseProgress {
 export interface Activity {
   id: string;
   userId: string;
-  type: 'quiz_completed' | 'lesson_completed' | 'course_completed' | 'course_started';
-  courseId: string;
-  courseTitle: string;
+  type: 'quiz_completed' | 'lesson_completed' | 'course_completed' | 'course_started' | 'discussion_created' | 'comment_created' | 'discussion_liked' | 'comment_liked' | 'resource_downloaded' | 'session_joined' | 'session_created' | 'resource_viewed' | 'profile_updated';
+  courseId?: string;
+  courseTitle?: string;
   lessonId?: string;
   lessonTitle?: string;
+  discussionId?: string;
+  discussionTitle?: string;
+  commentId?: string;
+  resourceId?: string;
+  resourceTitle?: string;
+  sessionId?: string;
+  sessionTitle?: string;
   score?: number; // for quiz scores
   timestamp: number;
 }

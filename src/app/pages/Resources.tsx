@@ -3,6 +3,7 @@ import { Header } from '../components/Header';
 import { ResourceCard } from '../components/ResourceCard';
 import { getAllResources, incrementDownloadCount, rateResource } from '../../lib/resourceService';
 import { Resource } from '../../lib/types';
+import { useAuth } from '../../contexts/AuthContext';
 import {
   FileText,
   Video,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 
 export default function Resources() {
+  const { user } = useAuth();
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +54,7 @@ export default function Resources() {
       window.open(url, '_blank');
 
       // Increment download count
-      await incrementDownloadCount(resourceId);
+      await incrementDownloadCount(resourceId, user?.uid);
 
       // Update local state
       setResources(prev => prev.map(r =>

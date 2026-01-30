@@ -1,6 +1,7 @@
 import { ref, get, set, update, push, remove, query, orderByChild, startAt, endAt } from 'firebase/database';
 import { database } from './firebase';
 import { Session, UserSessionAttendance, SessionRequest } from './types';
+import { logActivity } from './progressService';
 
 // Sessions CRUD operations
 
@@ -141,6 +142,14 @@ export const joinSession = async (sessionId: string, userId: string): Promise<vo
       joinedAt: null,
       leftAt: null,
       duration: 0
+    });
+
+    // Log activity
+    await logActivity({
+      userId,
+      type: 'session_joined',
+      sessionId,
+      sessionTitle: session.title
     });
   } catch (error) {
     console.error('Error joining session:', error);
