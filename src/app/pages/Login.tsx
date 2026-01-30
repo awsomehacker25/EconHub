@@ -5,7 +5,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Alert, AlertDescription } from '../components/ui/alert';
-import { GraduationCap, Mail, Lock, ArrowLeft, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Mail, Lock, ArrowLeft, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -95,9 +95,7 @@ export default function Login() {
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 p-12 flex-col justify-between text-white">
         <div>
           <div className="flex items-center gap-3 mb-8">
-            <div className="bg-white text-blue-600 p-3 rounded-xl">
-              <GraduationCap className="size-8" />
-            </div>
+            <img src="/logo.png" alt="EconHub Logo" className="h-12 w-12 bg-white rounded-xl p-1" />
             <div>
               <h1 className="text-2xl font-bold">EconHub</h1>
               <p className="text-blue-200 text-sm">Student Learning Center</p>
@@ -157,9 +155,7 @@ export default function Login() {
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center gap-3 mb-8 justify-center">
-            <div className="bg-blue-600 text-white p-3 rounded-xl">
-              <GraduationCap className="size-8" />
-            </div>
+            <img src="/logo.png" alt="EconHub Logo" className="h-12 w-12" />
             <div>
               <h1 className="text-2xl font-bold text-foreground">EconHub</h1>
               <p className="text-muted-foreground text-sm">Student Learning Center</p>

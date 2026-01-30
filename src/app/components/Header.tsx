@@ -1,4 +1,4 @@
-import { GraduationCap, Search, Bell, User, Menu, Sun, Moon, LogOut } from 'lucide-react';
+import { Search, Bell, User, Menu, Sun, Moon, LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
@@ -28,9 +28,7 @@ export function Header() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
-            <div className="bg-primary text-primary-foreground p-2 rounded-lg">
-              <GraduationCap className="size-6" />
-            </div>
+            <img src="/logo.png" alt="EconHub Logo" className="h-12 w-12" />
             <div>
               <h1 className="text-foreground">EconHub</h1>
               <p className="text-xs text-muted-foreground">Student Learning Center</p>
