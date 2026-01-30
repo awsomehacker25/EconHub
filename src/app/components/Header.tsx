@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import { useAuth } from '../../contexts/AuthContext';
-import { getRecentActivities } from '../../lib/progressService';
+import { getRecentActivities, markActivitiesAsSeen } from '../../lib/progressService';
 import { Activity } from '../../lib/types';
 import {
   Dialog,
@@ -39,6 +39,27 @@ export function Header() {
 
     loadActivities();
   }, [user]);
+
+  useEffect(() => {
+    if (showNotifications && user && recentActivities.length > 0) {
+      const unseenActivityIds = recentActivities
+        .filter(activity => !activity.seen)
+        .map(activity => activity.id);
+      
+      if (unseenActivityIds.length > 0) {
+        markActivitiesAsSeen(user.uid, unseenActivityIds).then(() => {
+          // Update local state to reflect seen status
+          setRecentActivities(prev => 
+            prev.map(activity => 
+              unseenActivityIds.includes(activity.id) 
+                ? { ...activity, seen: true } 
+                : activity
+            )
+          );
+        });
+      }
+    }
+  }, [showNotifications, user, recentActivities]);
 
   const handleLogout = async () => {
     try {
@@ -140,7 +161,7 @@ export function Header() {
               <DialogTrigger asChild>
                 <button className="p-3 hover:bg-muted rounded-lg transition-colors relative flex items-center justify-center w-11 h-11">
                   <Bell className="size-5 text-muted-foreground" />
-                  {recentActivities.length > 0 && (
+                  {recentActivities.some(activity => !activity.seen) && (
                     <span className="absolute top-1 right-1 size-2 bg-destructive rounded-full"></span>
                   )}
                 </button>

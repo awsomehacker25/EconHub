@@ -84,6 +84,7 @@ export interface Activity {
   sessionTitle?: string;
   score?: number; // for quiz scores
   timestamp: number;
+  seen?: boolean; // whether the user has seen this activity
 }
 
 export interface Resource {

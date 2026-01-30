@@ -291,3 +291,15 @@ export const getRecentActivities = async (userId: string, limit: number = 10): P
     return [];
   }
 };
+
+export const markActivitiesAsSeen = async (userId: string, activityIds: string[]): Promise<void> => {
+  try {
+    const updates: { [key: string]: any } = {};
+    activityIds.forEach(id => {
+      updates[`activities/${userId}/${id}/seen`] = true;
+    });
+    await update(ref(database), updates);
+  } catch (error) {
+    console.error('Error marking activities as seen:', error);
+  }
+};
