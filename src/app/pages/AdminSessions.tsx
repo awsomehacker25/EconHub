@@ -325,13 +325,14 @@ export default function AdminSessions() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Meeting Link (optional)</label>
+              <label className="block text-sm font-medium mb-1">Meeting Link *</label>
               <input
                 type="url"
                 value={formData.meetingLink}
                 onChange={(e) => setFormData({ ...formData, meetingLink: e.target.value })}
                 className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                 placeholder="https://zoom.us/j/..."
+                required
               />
             </div>
 

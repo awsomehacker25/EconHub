@@ -117,7 +117,7 @@ export interface Session {
   maxParticipants: number;
   participants: string[]; // array of user IDs
   location: string; // e.g., "Virtual - Zoom", "In-person", etc.
-  meetingLink?: string;
+  meetingLink: string;
   status: 'upcoming' | 'ongoing' | 'completed' | 'cancelled';
   createdBy: string; // admin user ID
   createdAt: number;

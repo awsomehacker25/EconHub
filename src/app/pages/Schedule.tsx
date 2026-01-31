@@ -92,15 +92,18 @@ export default function Schedule() {
     };
   }, [user]);
 
-  const handleJoinSession = async (sessionId: string) => {
+  const handleJoinSession = async (session: Session) => {
     if (!user) {
       alert('Please log in to join sessions');
       return;
     }
 
-    setJoiningSession(sessionId);
+    setJoiningSession(session.id);
     try {
-      await joinSession(sessionId, user.uid);
+      // Open meeting link in new tab
+      window.open(session.meetingLink, '_blank');
+      
+      await joinSession(session.id, user.uid);
       loadData(); // Refresh data
     } catch (error: any) {
       alert(error.message || 'Failed to join session');
@@ -327,7 +330,7 @@ export default function Schedule() {
                         </button>
                       ) : (
                         <button 
-                          onClick={() => handleJoinSession(session.id)}
+                          onClick={() => handleJoinSession(session)}
                           disabled={joiningSession === session.id || (session.participants || []).length >= session.maxParticipants}
                           className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors"
                         >
@@ -537,7 +540,7 @@ export default function Schedule() {
                 ) : (
                   <button
                     onClick={() => {
-                      handleJoinSession(selectedSession.id);
+                      handleJoinSession(selectedSession);
                       setShowDetailsModal(false);
                     }}
                     disabled={joiningSession === selectedSession.id || (selectedSession.participants || []).length >= selectedSession.maxParticipants}
