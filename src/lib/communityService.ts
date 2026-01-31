@@ -451,7 +451,7 @@ export const getAllComments = async (): Promise<Comment[]> => {
 };
 
 // Helper function to calculate discussion score for hot sorting
-function calculateDiscussionScore(discussion: Discussion, ageInHours: number): number {
+export function calculateDiscussionScore(discussion: Discussion, ageInHours: number): number {
   // Reddit-like hot score algorithm
   const score = discussion.likes;
   const order = Math.log10(Math.max(score, 1));

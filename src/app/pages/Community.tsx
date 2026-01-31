@@ -48,7 +48,8 @@ import {
   getTopContributors,
   subscribeToDiscussions,
   subscribeToComments,
-  subscribeToAllComments
+  subscribeToAllComments,
+  calculateDiscussionScore
 } from '../../lib/communityService';
 import { Discussion, Comment, UserStats } from '../../lib/types';
 import {
@@ -184,8 +185,12 @@ export default function Community() {
   };
 
   useEffect(() => {
+    // Initial load
     loadData();
-    // Subscribe to real-time updates
+  }, []);
+
+  useEffect(() => {
+    // Subscribe to real-time updates with current sortBy
     const unsubscribeDiscussions = subscribeToDiscussions(sortBy, (updatedDiscussions) => {
       setDiscussions(updatedDiscussions);
     });
@@ -198,6 +203,34 @@ export default function Community() {
       unsubscribeDiscussions();
       unsubscribeComments();
     };
+  }, [sortBy]);
+
+  // Sort discussions immediately when sortBy changes
+  useEffect(() => {
+    setDiscussions(prevDiscussions => {
+      const sorted = [...prevDiscussions];
+      const now = Date.now();
+
+      sorted.forEach(discussion => {
+        const ageInHours = (now - discussion.createdAt) / (1000 * 60 * 60);
+        discussion.score = calculateDiscussionScore(discussion, ageInHours);
+      });
+
+      switch (sortBy) {
+        case 'new':
+          return sorted.sort((a, b) => b.createdAt - a.createdAt);
+        case 'top':
+          return sorted.sort((a, b) => b.likes - a.likes);
+        case 'hot':
+          return sorted.sort((a, b) => (b.score || 0) - (a.score || 0));
+        case 'rising':
+          return sorted
+            .filter(d => (now - d.createdAt) < 24 * 60 * 60 * 1000)
+            .sort((a, b) => b.likes - a.likes);
+        default:
+          return sorted;
+      }
+    });
   }, [sortBy]);
 
   // Recalculate stats whenever discussions or comments change
