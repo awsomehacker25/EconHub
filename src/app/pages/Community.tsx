@@ -62,6 +62,13 @@ import {
 import { Button } from '../components/ui/button';
 import { Progress } from '../components/ui/progress';
 
+// Helper function to filter out unwanted avatar URLs
+const shouldFilterAvatar = (avatarUrl?: string) => {
+  if (!avatarUrl) return false;
+  // Filter out Google profile picture URLs
+  return avatarUrl.includes('googleusercontent.com');
+};
+
 export default function Community() {
   const { user } = useAuth();
   const [discussions, setDiscussions] = useState<Discussion[]>([]);
@@ -662,7 +669,7 @@ export default function Community() {
                     <div key={contributor.userId} className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors">
                       <div className="flex-shrink-0">
                         <div className={`w-10 h-10 bg-gradient-to-br ${rankColors[contributor.rank as keyof typeof rankColors] || 'from-gray-100 to-gray-200'} text-foreground rounded-full flex items-center justify-center font-semibold relative`}>
-                          {contributor.avatar || contributor.userName.charAt(0).toUpperCase()}
+                          {(!shouldFilterAvatar(contributor.avatar) && contributor.avatar) || contributor.userName.charAt(0).toUpperCase()}
                           <div className="absolute -top-1 -right-1 w-4 h-4 bg-background rounded-full flex items-center justify-center">
                             <RankIcon className="size-2.5 text-muted-foreground" />
                           </div>
@@ -888,7 +895,7 @@ function DiscussionCard({
       <div className="flex items-start gap-4">
         <div className="flex-shrink-0">
           <div className="w-12 h-12 bg-gradient-to-br from-primary/10 to-primary/20 text-primary rounded-full flex items-center justify-center font-semibold border border-primary/10">
-            {discussion.authorAvatar || discussion.authorName.charAt(0).toUpperCase()}
+            {(!shouldFilterAvatar(discussion.authorAvatar) && discussion.authorAvatar) || discussion.authorName.charAt(0).toUpperCase()}
           </div>
         </div>
 
@@ -1041,7 +1048,7 @@ function DiscussionCard({
                     {comments.map((comment) => (
                       <div key={comment.id} className="flex gap-3 p-3 rounded-lg bg-muted/30 border border-border/50 group">
                         <div className="w-8 h-8 bg-gradient-to-br from-muted to-muted-foreground/20 text-foreground rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0">
-                          {comment.authorAvatar || comment.authorName.charAt(0).toUpperCase()}
+                          {(!shouldFilterAvatar(comment.authorAvatar) && comment.authorAvatar) || comment.authorName.charAt(0).toUpperCase()}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between mb-2">
@@ -1124,7 +1131,7 @@ function DiscussionCard({
                   {user && (
                     <div className="flex gap-3 p-4 bg-muted/20 rounded-lg border border-border">
                       <div className="w-10 h-10 bg-gradient-to-br from-primary/10 to-primary/20 text-primary rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0">
-                        {user.photoURL ? (
+                        {user.photoURL && !shouldFilterAvatar(user.photoURL) ? (
                           <img src={user.photoURL} alt="" className="w-full h-full rounded-full" />
                         ) : (
                           (user.displayName || user.email || 'U').charAt(0).toUpperCase()
