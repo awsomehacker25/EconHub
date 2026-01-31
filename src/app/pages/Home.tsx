@@ -714,7 +714,7 @@ export default function Home() {
             </div>
           </div>
           <div className="pt-6 border-t border-border text-center text-sm text-muted-foreground">
-            <p>© 2025 EconHub. All rights reserved. Built for economics students worldwide.</p>
+            <p>© 2026 EconHub. All rights reserved. Built for economics students worldwide.</p>
           </div>
         </div>
       </footer>
