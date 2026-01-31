@@ -1,4 +1,4 @@
-import { ref, get, set, update, push } from 'firebase/database';
+import { ref, get, set, update, push, onValue } from 'firebase/database';
 import { database } from './firebase';
 import { UserCourseProgress, Activity } from './types';
 
@@ -302,4 +302,23 @@ export const markActivitiesAsSeen = async (userId: string, activityIds: string[]
   } catch (error) {
     console.error('Error marking activities as seen:', error);
   }
+};
+
+export const subscribeToActivities = (userId: string, limit: number = 10, callback: (activities: Activity[]) => void) => {
+  const activitiesRef = ref(database, `activities/${userId}`);
+  return onValue(activitiesRef, (snapshot) => {
+    if (!snapshot.exists()) {
+      callback([]);
+      return;
+    }
+    
+    const activities = Object.values(snapshot.val()) as Activity[];
+    
+    // Sort by timestamp (most recent first) and limit
+    const sortedActivities = activities
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, limit);
+    
+    callback(sortedActivities);
+  });
 };

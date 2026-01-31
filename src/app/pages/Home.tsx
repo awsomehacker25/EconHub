@@ -6,7 +6,7 @@ import { QuickActions } from '../components/QuickActions';
 import { StatCard } from '../components/StatCard';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { getOverallProgress, getQuizAverage, getAchievementsCount, getUserProgress, getRecentActivities } from '../../lib/progressService';
+import { getOverallProgress, getQuizAverage, getAchievementsCount, getUserProgress, getRecentActivities, subscribeToActivities } from '../../lib/progressService';
 import { getAllCourses } from '../../lib/courseService';
 import { getAllResources } from '../../lib/resourceService';
 import { getAllDiscussions } from '../../lib/communityService';
@@ -116,6 +116,20 @@ export default function Home() {
 
     loadStats();
   }, [currentUser]);
+
+  // Subscribe to real-time activities updates
+  useEffect(() => {
+    if (currentUser) {
+      const unsubscribe = subscribeToActivities(currentUser.uid, 10, (activities) => {
+        setRecentActivities(activities);
+      });
+
+      return () => {
+        unsubscribe();
+      };
+    }
+  }, [currentUser]);
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -580,9 +594,12 @@ export default function Home() {
                   const getTimeAgo = (timestamp: number) => {
                     const now = new Date();
                     const activityDate = new Date(timestamp);
-                    const diff = now.getTime() - timestamp;
-                    const hours = Math.floor(diff / (1000 * 60 * 60));
-                    const days = Math.floor(hours / 24);
+                    
+                    // Compare dates at midnight
+                    const nowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    const activityDateOnly = new Date(activityDate.getFullYear(), activityDate.getMonth(), activityDate.getDate());
+                    const diff = nowDate.getTime() - activityDateOnly.getTime();
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
                     // Format time as HH:MM AM/PM
                     const formatTime = (date: Date) => {
@@ -600,16 +617,32 @@ export default function Home() {
                     } else if (days === 1) {
                       // Yesterday
                       return `Yesterday at ${formatTime(activityDate)}`;
-                    } else if (days < 7) {
-                      // This week
-                      return `${days} days ago`;
+                    } else if (days === -1) {
+                      // Tomorrow
+                      return `Tomorrow at ${formatTime(activityDate)}`;
+                    } else if (days > 0) {
+                      // Past
+                      if (days < 7) {
+                        return `${days} days ago`;
+                      } else {
+                        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                                          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                        const month = monthNames[activityDate.getMonth()];
+                        const day = activityDate.getDate();
+                        return `${month} ${day} at ${formatTime(activityDate)}`;
+                      }
                     } else {
-                      // Older - show date
-                      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
-                                        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-                      const month = monthNames[activityDate.getMonth()];
-                      const day = activityDate.getDate();
-                      return `${month} ${day} at ${formatTime(activityDate)}`;
+                      // Future
+                      const futureDays = Math.abs(days);
+                      if (futureDays < 7) {
+                        return `In ${futureDays} days`;
+                      } else {
+                        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                                          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                        const month = monthNames[activityDate.getMonth()];
+                        const day = activityDate.getDate();
+                        return `${month} ${day} at ${formatTime(activityDate)}`;
+                      }
                     }
                   };
 

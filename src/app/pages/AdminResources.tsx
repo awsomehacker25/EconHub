@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { getAllResources, createResource, updateResource, deleteResource } from '../../lib/resourceService';
 import { Resource } from '../../lib/types';
 import { Database, RefreshCw, Plus, Edit, Trash2, CheckCircle, AlertCircle, FileText, Video, Target, Library } from 'lucide-react';
+import { ref, onValue, off } from 'firebase/database';
+import { database } from '../../lib/firebase';
 
 export default function AdminResources() {
   const [resources, setResources] = useState<Resource[]>([]);
@@ -37,7 +39,14 @@ export default function AdminResources() {
   };
 
   useEffect(() => {
-    loadResources();
+    const resourcesRef = ref(database, 'resources');
+    const unsubscribe = onValue(resourcesRef, async () => {
+      await loadResources();
+    });
+
+    return () => {
+      off(resourcesRef);
+    };
   }, []);
 
   const resetForm = () => {

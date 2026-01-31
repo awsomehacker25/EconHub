@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { getAllSessions, createSession, updateSession, deleteSession } from '../../lib/scheduleService';
 import { Session } from '../../lib/types';
 import { Calendar, RefreshCw, Plus, Edit, Trash2, CheckCircle, AlertCircle, Users, Clock } from 'lucide-react';
+import { ref, onValue, off } from 'firebase/database';
+import { database } from '../../lib/firebase';
 
 export default function AdminSessions() {
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -59,7 +61,14 @@ export default function AdminSessions() {
   };
 
   useEffect(() => {
-    loadSessions();
+    const sessionsRef = ref(database, 'sessions');
+    const unsubscribe = onValue(sessionsRef, async () => {
+      await loadSessions();
+    });
+
+    return () => {
+      off(sessionsRef);
+    };
   }, []);
 
   const resetForm = () => {

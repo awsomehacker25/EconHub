@@ -21,6 +21,8 @@ import {
   Search,
   Filter
 } from 'lucide-react';
+import { ref, onValue, off } from 'firebase/database';
+import { database } from '../../lib/firebase';
 
 // Icon mapping for dynamic icon rendering
 const iconMap: Record<string, React.ReactElement> = {
@@ -80,7 +82,14 @@ export default function Courses() {
       }
     };
 
-    fetchCourses();
+    const coursesRef = ref(database, 'courses');
+    const unsubscribe = onValue(coursesRef, async () => {
+      await fetchCourses();
+    });
+
+    return () => {
+      off(coursesRef);
+    };
   }, [currentUser]);
 
   const filteredCourses = courses.filter(course => {

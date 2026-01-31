@@ -460,15 +460,42 @@ function calculateDiscussionScore(discussion: Discussion, ageInHours: number): n
 }
 
 // Real-time listeners
-export const subscribeToDiscussions = (callback: (discussions: Discussion[]) => void) => {
+export const subscribeToDiscussions = (sortBy: 'new' | 'top' | 'hot' | 'rising' = 'new', callback: (discussions: Discussion[]) => void) => {
   const discussionsRef = ref(database, 'discussions');
   return onValue(discussionsRef, (snapshot) => {
     if (snapshot.exists()) {
       const discussionsData = snapshot.val();
-      const discussions = Object.keys(discussionsData).map(key => ({
+      let discussions = Object.keys(discussionsData).map(key => ({
         id: key,
         ...discussionsData[key]
       }));
+
+      // Calculate scores and sort
+      const now = Date.now();
+      discussions = discussions.map(discussion => {
+        const ageInHours = (now - discussion.createdAt) / (1000 * 60 * 60);
+        const score = calculateDiscussionScore(discussion, ageInHours);
+        return { ...discussion, score };
+      });
+
+      switch (sortBy) {
+        case 'new':
+          discussions = discussions.sort((a, b) => b.createdAt - a.createdAt);
+          break;
+        case 'top':
+          discussions = discussions.sort((a, b) => b.likes - a.likes);
+          break;
+        case 'hot':
+          discussions = discussions.sort((a, b) => (b.score || 0) - (a.score || 0));
+          break;
+        case 'rising':
+          // Rising: high likes in short time
+          discussions = discussions
+            .filter(d => (now - d.createdAt) < 24 * 60 * 60 * 1000) // last 24 hours
+            .sort((a, b) => b.likes - a.likes);
+          break;
+      }
+
       callback(discussions);
     } else {
       callback([]);
@@ -488,6 +515,22 @@ export const subscribeToComments = (discussionId: string, callback: (comments: C
         }))
         .filter(comment => comment.discussionId === discussionId)
         .sort((a, b) => a.createdAt - b.createdAt);
+      callback(comments);
+    } else {
+      callback([]);
+    }
+  });
+};
+
+export const subscribeToAllComments = (callback: (comments: Comment[]) => void) => {
+  const commentsRef = ref(database, 'comments');
+  return onValue(commentsRef, (snapshot) => {
+    if (snapshot.exists()) {
+      const commentsData = snapshot.val();
+      const comments = Object.keys(commentsData).map(key => ({
+        id: key,
+        ...commentsData[key]
+      }));
       callback(comments);
     } else {
       callback([]);

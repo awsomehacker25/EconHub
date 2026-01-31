@@ -4,6 +4,8 @@ import { Header } from '../components/Header';
 import { getUpcomingSessions, getWeeklySessions, getUserWeeklyStats, joinSession, leaveSession, requestSession } from '../../lib/scheduleService';
 import { useAuth } from '../../contexts/AuthContext';
 import { Session, SessionRequest } from '../../lib/types';
+import { ref, onValue, off } from 'firebase/database';
+import { database } from '../../lib/firebase';
 
 export default function Schedule() {
   const { user } = useAuth();
@@ -80,7 +82,14 @@ export default function Schedule() {
   };
 
   useEffect(() => {
-    loadData();
+    const sessionsRef = ref(database, 'sessions');
+    const unsubscribe = onValue(sessionsRef, async () => {
+      await loadData();
+    });
+
+    return () => {
+      off(sessionsRef);
+    };
   }, [user]);
 
   const handleJoinSession = async (sessionId: string) => {

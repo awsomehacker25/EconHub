@@ -36,6 +36,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import {
   getAllDiscussions,
   getCommentsByDiscussionId,
+  getAllComments,
   createDiscussion,
   createComment,
   updateDiscussion,
@@ -46,7 +47,8 @@ import {
   likeComment,
   getTopContributors,
   subscribeToDiscussions,
-  subscribeToComments
+  subscribeToComments,
+  subscribeToAllComments
 } from '../../lib/communityService';
 import { Discussion, Comment, UserStats } from '../../lib/types';
 import {
@@ -63,6 +65,7 @@ import { Progress } from '../components/ui/progress';
 export default function Community() {
   const { user } = useAuth();
   const [discussions, setDiscussions] = useState<Discussion[]>([]);
+  const [comments, setComments] = useState<Comment[]>([]);
   const [topContributors, setTopContributors] = useState<UserStats[]>([]);
   const [sortBy, setSortBy] = useState<'new' | 'top' | 'hot' | 'rising'>('new');
   const [loading, setLoading] = useState(true);
@@ -90,42 +93,124 @@ export default function Community() {
   });
   const [editCommentData, setEditCommentData] = useState<{ [key: string]: string }>({});
 
+  const calculateContributorsAndStats = (discussions: any[], comments: any[]) => {
+    // Calculate contributors
+    const userStats: { [userId: string]: any } = {};
+
+    // Count discussions per user
+    discussions.forEach(discussion => {
+      if (!userStats[discussion.authorId]) {
+        userStats[discussion.authorId] = {
+          userId: discussion.authorId,
+          userName: discussion.authorName,
+          avatar: discussion.authorAvatar,
+          posts: 0,
+          comments: 0,
+          likesReceived: 0,
+          rank: '',
+          score: 0
+        };
+      }
+      userStats[discussion.authorId].posts++;
+      userStats[discussion.authorId].likesReceived += discussion.likes;
+    });
+
+    // Count comments per user
+    comments.forEach(comment => {
+      if (!userStats[comment.authorId]) {
+        userStats[comment.authorId] = {
+          userId: comment.authorId,
+          userName: comment.authorName,
+          avatar: comment.authorAvatar,
+          posts: 0,
+          comments: 0,
+          likesReceived: 0,
+          rank: '',
+          score: 0
+        };
+      }
+      userStats[comment.authorId].comments++;
+      userStats[comment.authorId].likesReceived += comment.likes;
+    });
+
+    // Calculate scores and assign ranks
+    const statsArray = Object.values(userStats).map((stat: any) => ({
+      ...stat,
+      score: stat.posts * 3 + stat.comments * 1 + stat.likesReceived * 0.5
+    }));
+
+    statsArray.sort((a: any, b: any) => b.score - a.score);
+
+    // Assign ranks
+    statsArray.forEach((stat: any, index: number) => {
+      if (index === 0) stat.rank = 'Expert';
+      else if (index === 1) stat.rank = 'Mentor';
+      else if (index === 2) stat.rank = 'Helper';
+      else if (index < 5) stat.rank = 'Contributor';
+      else stat.rank = 'Rising Star';
+    });
+
+    setTopContributors(statsArray.slice(0, 10));
+
+    // Calculate monthly stats
+    const now = Date.now();
+    const thirtyDaysAgo = now - (30 * 24 * 60 * 60 * 1000);
+    const monthlyDiscussions = discussions.filter(d => d.createdAt > thirtyDaysAgo);
+    const monthlyComments = comments.filter(c => c.createdAt > thirtyDaysAgo);
+    const uniqueUsers = new Set([
+      ...monthlyDiscussions.map(d => d.authorId),
+      ...monthlyDiscussions.flatMap(d => d.likedBy || []),
+      ...monthlyComments.map(c => c.authorId),
+      ...monthlyComments.flatMap(c => c.likedBy || [])
+    ]);
+    
+    // Calculate total engagement including discussion likes, comment count, and comment likes
+    const discussionEngagement = monthlyDiscussions.reduce((sum, d) => sum + d.likes + d.commentCount, 0);
+    const commentLikes = monthlyComments.reduce((sum, c) => sum + c.likes, 0);
+    const totalEngagement = discussionEngagement + commentLikes;
+    
+    setMonthlyStats({
+      discussions: monthlyDiscussions.length,
+      activeUsers: uniqueUsers.size,
+      engagement: totalEngagement
+    });
+  };
+
   useEffect(() => {
     loadData();
     // Subscribe to real-time updates
-    const unsubscribeDiscussions = subscribeToDiscussions((updatedDiscussions) => {
+    const unsubscribeDiscussions = subscribeToDiscussions(sortBy, (updatedDiscussions) => {
       setDiscussions(updatedDiscussions);
+    });
+
+    const unsubscribeComments = subscribeToAllComments((updatedComments) => {
+      setComments(updatedComments);
     });
 
     return () => {
       unsubscribeDiscussions();
+      unsubscribeComments();
     };
   }, [sortBy]);
+
+  // Recalculate stats whenever discussions or comments change
+  useEffect(() => {
+    if (discussions.length > 0 || comments.length > 0) {
+      calculateContributorsAndStats(discussions, comments);
+    }
+  }, [discussions, comments]);
 
   const loadData = async () => {
     try {
       setLoading(true);
-      const [discussionsData, contributorsData] = await Promise.all([
+      const [discussionsData, commentsData] = await Promise.all([
         getAllDiscussions(sortBy),
-        getTopContributors()
+        getAllComments()
       ]);
       setDiscussions(discussionsData);
-      setTopContributors(contributorsData);
-
-      // Calculate monthly stats
-      const now = Date.now();
-      const thirtyDaysAgo = now - (30 * 24 * 60 * 60 * 1000);
-      const monthlyDiscussions = discussionsData.filter(d => d.createdAt > thirtyDaysAgo);
-      const uniqueUsers = new Set([
-        ...monthlyDiscussions.map(d => d.authorId),
-        ...monthlyDiscussions.flatMap(d => d.likedBy || [])
-      ]);
+      setComments(commentsData);
       
-      setMonthlyStats({
-        discussions: monthlyDiscussions.length,
-        activeUsers: uniqueUsers.size,
-        engagement: monthlyDiscussions.reduce((sum, d) => sum + d.likes + d.commentCount, 0)
-      });
+      calculateContributorsAndStats(discussionsData, commentsData);
     } catch (error) {
       console.error('Error loading community data:', error);
     } finally {

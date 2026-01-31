@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { getAllCoursesWithRealStats } from '../../lib/courseService';
 import { useAuth } from '../../contexts/AuthContext';
 import { Database, RefreshCw, BookOpen, Users, CheckCircle } from 'lucide-react';
+import { ref, onValue, off } from 'firebase/database';
+import { database } from '../../lib/firebase';
 
 export default function AdminCourses() {
   const { user } = useAuth();
@@ -23,7 +25,14 @@ export default function AdminCourses() {
   };
 
   useEffect(() => {
-    loadCourses();
+    const coursesRef = ref(database, 'courses');
+    const unsubscribe = onValue(coursesRef, async () => {
+      await loadCourses();
+    });
+
+    return () => {
+      off(coursesRef);
+    };
   }, []);
 
   if (loading) {

@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { getAllSessionRequests, updateSessionRequestStatus, createSession } from '../../lib/scheduleService';
 import { SessionRequest, Session } from '../../lib/types';
 import { Calendar, RefreshCw, CheckCircle, XCircle, Clock, User, Mail, MessageSquare, AlertCircle } from 'lucide-react';
+import { ref, onValue, off } from 'firebase/database';
+import { database } from '../../lib/firebase';
 
 export default function AdminSessionRequests() {
   const [requests, setRequests] = useState<SessionRequest[]>([]);
@@ -27,7 +29,14 @@ export default function AdminSessionRequests() {
   };
 
   useEffect(() => {
-    loadRequests();
+    const requestsRef = ref(database, 'sessionRequests');
+    const unsubscribe = onValue(requestsRef, async () => {
+      await loadRequests();
+    });
+
+    return () => {
+      off(requestsRef);
+    };
   }, []);
 
   const handleStatusUpdate = async (requestId: string, status: SessionRequest['status']) => {

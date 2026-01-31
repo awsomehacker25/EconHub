@@ -19,6 +19,8 @@ import {
   Star,
   RefreshCw
 } from 'lucide-react';
+import { ref, onValue, off } from 'firebase/database';
+import { database } from '../../lib/firebase';
 
 export default function Resources() {
   const { user } = useAuth();
@@ -44,7 +46,14 @@ export default function Resources() {
   };
 
   useEffect(() => {
-    loadResources();
+    const resourcesRef = ref(database, 'resources');
+    const unsubscribe = onValue(resourcesRef, async () => {
+      await loadResources();
+    });
+
+    return () => {
+      off(resourcesRef);
+    };
   }, []);
 
   const handleDownload = async (resourceId: string, url: string) => {
