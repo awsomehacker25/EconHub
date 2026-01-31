@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getAllCourses } from '../../lib/courseService';
+import { getAllCoursesWithRealStats } from '../../lib/courseService';
 import { useAuth } from '../../contexts/AuthContext';
 import { Database, RefreshCw, BookOpen, Users, CheckCircle } from 'lucide-react';
 
@@ -12,7 +12,7 @@ export default function AdminCourses() {
   const loadCourses = async () => {
     setRefreshing(true);
     try {
-      const data = await getAllCourses();
+      const data = await getAllCoursesWithRealStats();
       setCourses(data);
     } catch (error) {
       console.error('Error loading courses:', error);

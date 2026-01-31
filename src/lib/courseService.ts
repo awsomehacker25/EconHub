@@ -185,3 +185,25 @@ export const getUserCourseRating = async (courseId: string, userId: string): Pro
     throw error;
   }
 };
+
+export const getAllCoursesWithRealStats = async (): Promise<Course[]> => {
+  try {
+    const courses = await getAllCourses();
+    
+    // Get real enrollment counts for each course
+    const coursesWithRealStats = await Promise.all(
+      courses.map(async (course) => {
+        const realEnrolled = await getEnrolledUsersCount(course.id);
+        return {
+          ...course,
+          enrolled: realEnrolled
+        };
+      })
+    );
+    
+    return coursesWithRealStats;
+  } catch (error) {
+    console.error('Error fetching courses with real stats:', error);
+    throw error;
+  }
+};
