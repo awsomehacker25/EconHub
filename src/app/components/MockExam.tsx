@@ -123,7 +123,7 @@ export default function MockExam({ questions, title, duration, onComplete, onBac
                   <li>• The timer will start as soon as you begin</li>
                   <li>• You can pause the exam at any time</li>
                   <li>• All questions must be answered to complete the exam</li>
-                  <li>• You cannot go back after submitting</li>
+                  <li>• You can review and change your answers before submitting</li>
                   <li>• Try to simulate real exam conditions for the best practice</li>
                 </ul>
               </div>
@@ -207,7 +207,7 @@ export default function MockExam({ questions, title, duration, onComplete, onBac
       )}
 
       {/* Exam Content */}
-      <div className="pt-24">
+      <div className="pt-2">
         <MCQPractice
           questions={shuffledQuestions}
           title=""

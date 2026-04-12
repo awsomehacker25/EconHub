@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CheckCircle, XCircle, ChevronRight, ChevronLeft, RotateCcw, BookOpen } from 'lucide-react';
+import { CheckCircle, XCircle, ChevronRight, ChevronLeft, RotateCcw, BookOpen, ChevronUp, ChevronDown } from 'lucide-react';
 
 interface MCQQuestion {
   id: string;
@@ -23,15 +23,15 @@ export default function MCQPractice({ questions, title, onComplete, onBack, show
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showExplanation, setShowExplanation] = useState(false);
   const [answeredQuestions, setAnsweredQuestions] = useState<{ [key: number]: number }>({});
+  const [markedForReview, setMarkedForReview] = useState<Set<number>>(new Set());
   const [isComplete, setIsComplete] = useState(false);
+  const [navigatorExpanded, setNavigatorExpanded] = useState(false);
 
   const question = questions[currentQuestion];
   const isAnswered = currentQuestion in answeredQuestions;
   const isCorrect = isAnswered && answeredQuestions[currentQuestion] === question.correctAnswer;
 
   const handleAnswerSelect = (optionIndex: number) => {
-    if (isAnswered) return;
-    
     setSelectedAnswer(optionIndex);
     setAnsweredQuestions(prev => ({ ...prev, [currentQuestion]: optionIndex }));
     if (showAnswersImmediately) {
@@ -66,7 +66,26 @@ export default function MCQPractice({ questions, title, onComplete, onBack, show
     setSelectedAnswer(null);
     setShowExplanation(false);
     setAnsweredQuestions({});
+    setMarkedForReview(new Set());
     setIsComplete(false);
+  };
+
+  const toggleMarkForReview = () => {
+    setMarkedForReview(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(currentQuestion)) {
+        newSet.delete(currentQuestion);
+      } else {
+        newSet.add(currentQuestion);
+      }
+      return newSet;
+    });
+  };
+
+  const jumpToQuestion = (questionIndex: number) => {
+    setCurrentQuestion(questionIndex);
+    setSelectedAnswer(answeredQuestions[questionIndex] ?? null);
+    setShowExplanation(false);
   };
 
   const calculateScore = () => {
@@ -75,8 +94,8 @@ export default function MCQPractice({ questions, title, onComplete, onBack, show
     }, 0);
   };
 
-  const progress = ((currentQuestion + 1) / questions.length) * 100;
   const answeredCount = Object.keys(answeredQuestions).length;
+  const progress = (answeredCount / questions.length) * 100;
 
   if (isComplete) {
     const score = calculateScore();
@@ -285,7 +304,7 @@ export default function MCQPractice({ questions, title, onComplete, onBack, show
         </div>
         
         <div className="flex items-center justify-between mt-2 text-sm text-muted-foreground">
-          <span>Answered: {answeredCount}</span>
+          <span>Answered: {answeredCount} | Marked: {markedForReview.size}</span>
           <span>{Math.round(progress)}% Complete</span>
         </div>
       </div>
@@ -302,6 +321,21 @@ export default function MCQPractice({ questions, title, onComplete, onBack, show
           {question.question}
         </h3>
 
+        {!showAnswersImmediately && (
+          <div className="flex justify-end mb-4">
+            <button
+              onClick={toggleMarkForReview}
+              className={`px-3 py-1 text-sm rounded-lg border transition-colors ${
+                markedForReview.has(currentQuestion)
+                  ? 'border-orange-500 bg-orange-50 text-orange-700'
+                  : 'border-border bg-background text-muted-foreground hover:border-orange-500'
+              }`}
+            >
+              {markedForReview.has(currentQuestion) ? 'Marked for Review' : 'Mark for Review'}
+            </button>
+          </div>
+        )}
+
         <div className="space-y-3">
           {question.options.map((option, index) => {
             const isSelected = selectedAnswer === index;
@@ -313,7 +347,7 @@ export default function MCQPractice({ questions, title, onComplete, onBack, show
               <button
                 key={index}
                 onClick={() => handleAnswerSelect(index)}
-                disabled={isAnswered}
+                disabled={showAnswersImmediately && isAnswered}
                 className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
                   showCorrect
                     ? 'border-green-500 bg-green-50/50'
@@ -322,7 +356,7 @@ export default function MCQPractice({ questions, title, onComplete, onBack, show
                     : isSelected
                     ? 'border-primary bg-primary/5'
                     : 'border-border hover:border-primary/50 hover:bg-accent'
-                } ${isAnswered ? 'cursor-default' : 'cursor-pointer'}`}
+                } ${showAnswersImmediately && isAnswered ? 'cursor-default' : 'cursor-pointer'}`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3 flex-1">
@@ -398,7 +432,7 @@ export default function MCQPractice({ questions, title, onComplete, onBack, show
           
           <button
             onClick={handleNext}
-            disabled={!isAnswered}
+            disabled={currentQuestion === questions.length - 1 && answeredCount < questions.length}
             className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             {currentQuestion === questions.length - 1 ? 'Finish' : 'Next'}
@@ -406,6 +440,76 @@ export default function MCQPractice({ questions, title, onComplete, onBack, show
           </button>
         </div>
       </div>
+
+      {/* Collapsible Question Navigator - Only for mock exam */}
+      {!showAnswersImmediately && (
+        <div className="mt-3">
+          <button
+            onClick={() => setNavigatorExpanded(!navigatorExpanded)}
+            className="w-full bg-card border border-border rounded-xl p-2 hover:bg-accent transition-colors"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">
+                Question {currentQuestion + 1} of {questions.length} • Answered: {answeredCount} • Marked: {markedForReview.size}
+              </span>
+              {navigatorExpanded ? (
+                <ChevronUp className="size-3 text-muted-foreground" />
+              ) : (
+                <ChevronDown className="size-3 text-muted-foreground" />
+              )}
+            </div>
+          </button>
+          
+          {navigatorExpanded && (
+            <div className="bg-card border-x border-b border-border rounded-b-xl p-2">
+              <div className="grid grid-cols-12 gap-0.5 mb-1">
+                {questions.map((_, index) => {
+                  const isAnswered = index in answeredQuestions;
+                  const isMarked = markedForReview.has(index);
+                  const isCurrent = index === currentQuestion;
+                  
+                  return (
+                    <button
+                      key={index}
+                      onClick={() => {
+                        jumpToQuestion(index);
+                        setNavigatorExpanded(false); // Close after jumping
+                      }}
+                      className={`aspect-[2/1] text-xs font-semibold rounded border transition-all ${
+                        isCurrent
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : isAnswered && isMarked
+                          ? 'border-yellow-500 bg-yellow-50 text-yellow-700'
+                          : isAnswered
+                          ? 'border-green-500 bg-green-50 text-green-700'
+                          : isMarked
+                          ? 'border-orange-500 bg-orange-50 text-orange-700'
+                          : 'border-border bg-background hover:border-primary/50 text-muted-foreground'
+                      }`}
+                    >
+                      {index + 1}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1">
+                  <div className="size-2 bg-green-500 rounded"></div>
+                  Answered
+                </span>
+                <span className="flex items-center gap-1">
+                  <div className="size-2 bg-orange-500 rounded"></div>
+                  Marked
+                </span>
+                <span className="flex items-center gap-1">
+                  <div className="size-2 bg-yellow-500 rounded"></div>
+                  Both
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
