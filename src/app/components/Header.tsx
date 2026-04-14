@@ -1,5 +1,5 @@
-import { Search, Bell, User, Menu, Sun, Moon, LogOut } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { Bell, User, Menu, Sun, Moon, LogOut, ChevronDown, TrendingUp, TrendingDown } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import { useAuth } from '../../contexts/AuthContext';
@@ -16,12 +16,15 @@ import {
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [apPrepOpen, setApPrepOpen] = useState(false);
+  const [mobileAPPrepOpen, setMobileAPPrepOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
   const { theme, setTheme } = useTheme();
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const apPrepRef = useRef<HTMLDivElement>(null);
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -36,6 +39,17 @@ export function Header() {
       };
     }
   }, [user]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (apPrepRef.current && !apPrepRef.current.contains(event.target as Node)) {
+        setApPrepOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     if (showNotifications && user && recentActivities.length > 0) {
@@ -98,22 +112,54 @@ export function Header() {
             >
               Courses
             </Link>
-            <Link
-              to="/ap-macro"
-              className={`transition-colors ${
-                isActive('/ap-macro') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
-              }`}
-            >
-              AP Macro
-            </Link>
-            <Link
-              to="/ap-micro"
-              className={`transition-colors ${
-                isActive('/ap-micro') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
-              }`}
-            >
-              AP Micro
-            </Link>
+            
+            {/* AP Prep Dropdown */}
+            <div className="relative" ref={apPrepRef}>
+              <button
+                onClick={() => setApPrepOpen(!apPrepOpen)}
+                className={`flex items-center gap-1 transition-colors bg-transparent border-none p-0 font-normal ${
+                  isActive('/ap-macro') || isActive('/ap-micro') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
+                }`}
+              >
+                AP Prep
+                <ChevronDown className={`size-4 transition-transform ${apPrepOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {apPrepOpen && (
+                <div className="absolute top-full left-0 mt-2 bg-card border border-border rounded-lg shadow-lg z-50 min-w-48 overflow-hidden">
+                  <Link
+                    to="/ap-macro"
+                    className={`flex items-center gap-3 px-4 py-3 transition-all ${
+                      isActive('/ap-macro') 
+                        ? 'bg-primary/10 text-primary border-l-2 border-primary' 
+                        : 'text-muted-foreground hover:bg-muted/50 hover:text-primary border-l-2 border-transparent'
+                    }`}
+                    onClick={() => setApPrepOpen(false)}
+                  >
+                    <TrendingUp className="size-4" />
+                    <div className="text-left">
+                      <div className="text-sm font-medium">AP Macro</div>
+                      {/* <div className="text-xs opacity-70">Macroeconomics</div> */}
+                    </div>
+                  </Link>
+                  <Link
+                    to="/ap-micro"
+                    className={`flex items-center gap-3 px-4 py-3 transition-all ${
+                      isActive('/ap-micro') 
+                        ? 'bg-primary/10 text-primary border-l-2 border-primary' 
+                        : 'text-muted-foreground hover:bg-muted/50 hover:text-primary border-l-2 border-transparent'
+                    }`}
+                    onClick={() => setApPrepOpen(false)}
+                  >
+                    <TrendingDown className="size-4" />
+                    <div className="text-left">
+                      <div className="text-sm font-medium">AP Micro</div>
+                      {/* <div className="text-xs opacity-70">Microeconomics</div> */}
+                    </div>
+                  </Link>
+                </div>
+              )}
+            </div>
+
             <Link
               to="/schedule"
               className={`transition-colors ${
@@ -142,10 +188,6 @@ export function Header() {
 
           {/* Right Actions */}
           <div className="flex items-center gap-3">
-            <button className="hidden sm:flex items-center gap-2 px-4 py-2 bg-muted rounded-lg hover:bg-accent transition-colors">
-              <Search className="size-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Search...</span>
-            </button>
             <button
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               className="relative p-3 hover:bg-muted rounded-lg transition-colors flex items-center justify-center w-11 h-11"
@@ -175,8 +217,6 @@ export function Header() {
                     recentActivities.map((activity) => {
                       const getActivityText = () => {
                         switch (activity.type) {
-                          case 'lesson_and_quiz':
-                            return `Completed lesson & quiz - ${activity.lessonTitle}`;
                           case 'quiz_completed':
                             return `Completed quiz${activity.lessonTitle ? ` - ${activity.lessonTitle}` : ''}`;
                           case 'lesson_completed':
@@ -314,24 +354,60 @@ export function Header() {
               >
                 Courses
               </Link>
-              <Link
-                to="/ap-macro"
-                className={`py-2 transition-colors ${
-                  isActive('/ap-macro') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
-                }`}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                AP Macro
-              </Link>
-              <Link
-                to="/ap-micro"
-                className={`py-2 transition-colors ${
-                  isActive('/ap-micro') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
-                }`}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                AP Micro
-              </Link>
+              
+              {/* Mobile AP Prep */}
+              <div className="py-2">
+                <button
+                  onClick={() => setMobileAPPrepOpen(!mobileAPPrepOpen)}
+                  className={`flex items-center gap-1 transition-colors w-full text-left bg-transparent border-none p-0 font-normal ${
+                    isActive('/ap-macro') || isActive('/ap-micro') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
+                  }`}
+                >
+                  AP Prep
+                  <ChevronDown className={`size-4 transition-transform ${mobileAPPrepOpen ? 'rotate-180' : ''}`} />
+                </button>
+                {mobileAPPrepOpen && (
+                  <div className="mt-2 ml-4 flex flex-col gap-2">
+                    <Link
+                      to="/ap-macro"
+                      className={`flex items-center gap-2 py-2 px-2 rounded transition-all ${
+                        isActive('/ap-macro') 
+                          ? 'bg-primary/10 text-primary' 
+                          : 'text-muted-foreground hover:bg-muted/50 hover:text-primary'
+                      }`}
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setMobileAPPrepOpen(false);
+                      }}
+                    >
+                      <TrendingUp className="size-4" />
+                      <div>
+                        <div className="text-sm font-medium">AP Macro</div>
+                        {/* <div className="text-xs opacity-70">Macroeconomics</div> */}
+                      </div>
+                    </Link>
+                    <Link
+                      to="/ap-micro"
+                      className={`flex items-center gap-2 py-2 px-2 rounded transition-all ${
+                        isActive('/ap-micro') 
+                          ? 'bg-primary/10 text-primary' 
+                          : 'text-muted-foreground hover:bg-muted/50 hover:text-primary'
+                      }`}
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setMobileAPPrepOpen(false);
+                      }}
+                    >
+                      <TrendingDown className="size-4" />
+                      <div>
+                        <div className="text-sm font-medium">AP Micro</div>
+                          {/* <div className="text-xs opacity-70">Microeconomics</div> */}
+                      </div>
+                    </Link>
+                  </div>
+                )}
+              </div>
+
               <Link
                 to="/schedule"
                 className={`py-2 transition-colors ${
