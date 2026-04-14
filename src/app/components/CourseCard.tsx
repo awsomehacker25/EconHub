@@ -42,7 +42,7 @@ export function CourseCard({ title, description, icon, progress, lessonCount, co
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">{lessonCount} lessons</span>
         <button className="flex items-center gap-1 text-sm text-primary group-hover:gap-2 transition-all">
-          Continue
+          {progress && progress > 0 ? 'Continue' : 'Start'}
           <ChevronRight className="size-4" />
         </button>
       </div>

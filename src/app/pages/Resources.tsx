@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { ResourceCard } from '../components/ResourceCard';
 import { getAllResources, incrementDownloadCount, rateResource } from '../../lib/resourceService';
@@ -24,10 +25,11 @@ import { database } from '../../lib/firebase';
 
 export default function Resources() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 

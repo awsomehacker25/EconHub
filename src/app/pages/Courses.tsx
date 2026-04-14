@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { CourseCard } from '../components/CourseCard';
 import { getAllCourses, getEnrolledUsersCount } from '../../lib/courseService';
@@ -39,7 +39,8 @@ const iconMap: Record<string, React.ReactElement> = {
 export default function Courses() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchParams] = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
   const { user: currentUser } = useAuth();
   const navigate = useNavigate();

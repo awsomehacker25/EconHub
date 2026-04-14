@@ -1,10 +1,12 @@
-import { Bell, User, Menu, Sun, Moon, LogOut, ChevronDown, TrendingUp, TrendingDown } from 'lucide-react';
+import { Bell, User, Menu, Sun, Moon, LogOut, ChevronDown, TrendingUp, TrendingDown, Search, X } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import { useAuth } from '../../contexts/AuthContext';
 import { getRecentActivities, markActivitiesAsSeen, subscribeToActivities } from '../../lib/progressService';
-import { Activity } from '../../lib/types';
+import { Activity, Course, Resource } from '../../lib/types';
+import { getAllCourses } from '../../lib/courseService';
+import { getAllResources } from '../../lib/resourceService';
 import {
   Dialog,
   DialogContent,
@@ -20,11 +22,15 @@ export function Header() {
   const [mobileAPPrepOpen, setMobileAPPrepOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [showSearchResults, setShowSearchResults] = useState(false);
   const { theme, setTheme } = useTheme();
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const apPrepRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -45,11 +51,73 @@ export function Header() {
       if (apPrepRef.current && !apPrepRef.current.contains(event.target as Node)) {
         setApPrepOpen(false);
       }
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setShowSearchResults(false);
+      }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // Search functionality
+  useEffect(() => {
+    const performSearch = async () => {
+      if (searchQuery.trim().length < 2) {
+        setSearchResults([]);
+        setShowSearchResults(false);
+        return;
+      }
+
+      try {
+        const [courses, resources] = await Promise.all([
+          getAllCourses(),
+          getAllResources()
+        ]);
+
+        const query = searchQuery.toLowerCase();
+        const results: any[] = [];
+
+        // Search courses
+        courses.forEach((course: Course) => {
+          if (course.title.toLowerCase().includes(query) || 
+              course.description.toLowerCase().includes(query)) {
+            results.push({
+              type: 'course',
+              id: course.id,
+              title: course.title,
+              description: course.description,
+              url: `/course/${course.id}`
+            });
+          }
+        });
+
+        // Search resources
+        resources.forEach((resource: Resource) => {
+          if (resource.title.toLowerCase().includes(query) || 
+              resource.description.toLowerCase().includes(query)) {
+            results.push({
+              type: 'resource',
+              id: resource.id,
+              title: resource.title,
+              description: resource.description,
+              url: `/resources?search=${encodeURIComponent(resource.title)}`
+            });
+          }
+        });
+
+        setSearchResults(results.slice(0, 8)); // Limit to 8 results
+        setShowSearchResults(results.length > 0);
+      } catch (error) {
+        console.error('Search error:', error);
+        setSearchResults([]);
+        setShowSearchResults(false);
+      }
+    };
+
+    const debounceTimer = setTimeout(performSearch, 300); // Debounce search
+    return () => clearTimeout(debounceTimer);
+  }, [searchQuery]);
 
   useEffect(() => {
     if (showNotifications && user && recentActivities.length > 0) {
@@ -90,7 +158,6 @@ export function Header() {
             <img src="/logo.png" alt="EconHub Logo" className="h-12 w-12" />
             <div>
               <h1 className="text-foreground">EconHub</h1>
-              <p className="text-xs text-muted-foreground">Student Learning Center</p>
             </div>
           </Link>
 
@@ -188,6 +255,71 @@ export function Header() {
 
           {/* Right Actions */}
           <div className="flex items-center gap-3">
+            {/* Search */}
+            <div className="relative hidden sm:block" ref={searchRef}>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 size-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Search..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => searchQuery.trim().length >= 2 && setShowSearchResults(true)}
+                  className="pl-10 pr-4 py-2 w-48 bg-muted/50 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors text-sm"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => {
+                      setSearchQuery('');
+                      setShowSearchResults(false);
+                    }}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 hover:bg-muted rounded"
+                  >
+                    <X className="size-3 text-muted-foreground" />
+                  </button>
+                )}
+              </div>
+
+              {/* Search Results Dropdown */}
+              {showSearchResults && searchResults.length > 0 && (
+                <div className="absolute top-full left-0 right-0 mt-2 bg-card border border-border rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto">
+                  {searchResults.map((result, index) => (
+                    <Link
+                      key={`${result.type}-${result.id}`}
+                      to={result.url}
+                      onClick={() => {
+                        setShowSearchResults(false);
+                        setSearchQuery('');
+                      }}
+                      className="flex items-start gap-3 px-4 py-3 hover:bg-muted/50 transition-colors border-b border-border last:border-b-0"
+                    >
+                      <div className="flex-shrink-0 mt-0.5">
+                        {result.type === 'course' ? (
+                          <div className="size-2 bg-primary rounded-full"></div>
+                        ) : (
+                          <div className="size-2 bg-secondary rounded-full"></div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium text-foreground truncate">
+                          {result.title}
+                        </div>
+                        <div className="text-xs text-muted-foreground truncate">
+                          {result.description}
+                        </div>
+                        <div className="text-xs text-primary capitalize mt-1">
+                          {result.type}
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button className="sm:hidden p-3 hover:bg-muted rounded-lg transition-colors flex items-center justify-center w-11 h-11">
+              <Search className="size-5 text-muted-foreground" />
+            </button>
             <button
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               className="relative p-3 hover:bg-muted rounded-lg transition-colors flex items-center justify-center w-11 h-11"

@@ -96,9 +96,11 @@ export default function Home() {
         setAchievementsCount(achievements);
         setRecentActivities(activities);
         
-        // Load enrolled courses
+        // Load enrolled courses (only show courses with progress > 0)
         const userProgressData = await getUserProgress(currentUser.uid);
-        const enrolledCourseIds = Object.keys(userProgressData);
+        const enrolledCourseIds = Object.keys(userProgressData).filter(courseId => 
+          userProgressData[courseId].progress > 0
+        );
         const enrolled = allCourses.filter((course: Course) => enrolledCourseIds.includes(course.id));
         
         setUserProgress(userProgressData);
@@ -139,7 +141,14 @@ export default function Home() {
         <section className="mb-12">
           <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl p-8 md:p-12 text-white">
             <div className="max-w-3xl">
-              <h1 className="text-3xl md:text-4xl mb-4">Welcome back, Student!</h1>
+              <h1 className="text-3xl md:text-4xl mb-4">Welcome back, {(() => {
+                if (currentUser?.displayName) return currentUser.displayName;
+                if (currentUser?.email) {
+                  const nameFromEmail = currentUser.email.split('@')[0];
+                  return nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
+                }
+                return 'Student';
+              })()}!</h1>
               <p className="text-blue-100 mb-6">
                 Continue your economics journey. Track your progress, access learning materials,
                 and master economic principles at your own pace.
