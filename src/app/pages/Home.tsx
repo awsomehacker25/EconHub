@@ -379,7 +379,7 @@ export default function Home() {
                 Prepare for your AP Micro and Macro exams
               </p>
             </div>
-            <Link to="/courses" className="text-sm text-primary hover:underline">
+            <Link to="/ap-macro" className="text-sm text-primary hover:underline">
               View All AP Prep
             </Link>
           </div>
