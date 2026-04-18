@@ -16,10 +16,12 @@ import APMacro from './pages/APMacro';
 import APMicro from './pages/APMicro';
 import Schedule from './pages/Schedule';
 import ProtectedRoute from './components/ProtectedRoute';
+import Chatbot from './components/Chatbot/Chatbot';
 
 export default function App() {
   return (
-    <Routes>
+    <>
+      <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/admin/seed-courses" element={<AdminSeedCourses />} />
       <Route path="/admin/courses" element={<AdminCourses />} />
@@ -92,6 +94,8 @@ export default function App() {
           </ProtectedRoute>
         }
       />
-    </Routes>
+      </Routes>
+      <Chatbot />
+    </>
   );
 }
