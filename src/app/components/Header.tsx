@@ -152,10 +152,10 @@ export function Header() {
   return (
     <header className="site-header-modern sticky top-0 z-50">
       <div className="site-header-glow" aria-hidden="true" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 relative">
         <div className="grid grid-cols-[auto_1fr_auto] items-center h-[4.5rem] md:h-20 gap-4">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 min-w-fit">
+          <Link to="/" className="flex items-center gap-2.5 min-w-fit ml-0">
             <img src="/logo.png" alt="EconHub Logo" className="h-20 w-19 rounded-xl" />
             <div>
               <h1 className="text-foreground text-lg font-semibold tracking-tight">EconHub</h1>
@@ -310,9 +310,7 @@ export function Header() {
 
           {/* Right Actions */}
           <div className="flex items-center justify-end gap-2">
-            <button className="lg:hidden p-2.5 hover:bg-muted/70 rounded-full transition-colors flex items-center justify-center w-10 h-10">
-              <Search className="size-5 text-muted-foreground" />
-            </button>
+            {/* Removed mobile search icon to reduce header clutter on small screens */}
 
             <button
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
@@ -439,7 +437,7 @@ export function Header() {
                 </div>
               </DialogContent>
             </Dialog>
-            <button className="p-2.5 bg-white/60 dark:bg-black/20 border border-border rounded-full transition-colors flex items-center justify-center w-10 h-10">
+            <button className="p-2.5 dark:bg-black/20 border border-border rounded-full transition-colors flex items-center justify-center w-10 h-10">
               <User className="size-5 text-muted-foreground" />
             </button>
             <button

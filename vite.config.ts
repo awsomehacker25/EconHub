@@ -17,6 +17,7 @@ export default defineConfig({
     },
   },
   server: {
-    allowedHosts: ['7abaa185ffc1.ngrok-free.app'],
+    // Allow specific ngrok hosts used for local tunneling during development
+    allowedHosts: ['7abaa185ffc1.ngrok-free.app', 'bold-deeply-ewe.ngrok-free.app'],
   },
 })
