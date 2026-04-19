@@ -297,7 +297,7 @@ export default function Login() {
                 <Button 
                   type="button" 
                   variant="outline" 
-                  className="w-full h-11 font-medium hover:bg-muted/10 dark:hover:bg-muted/20 hover:text-foreground" 
+                  className="w-full h-11 font-medium" 
                   onClick={handleGoogleLogin}
                   disabled={loading}
                 >
