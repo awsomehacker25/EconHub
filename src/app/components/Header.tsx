@@ -150,113 +150,110 @@ export function Header() {
   };
 
   return (
-    <header className="bg-card border-b border-border sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+    <header className="site-header-modern sticky top-0 z-50">
+      <div className="site-header-glow" aria-hidden="true" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div className="grid grid-cols-[auto_1fr_auto] items-center h-[4.5rem] md:h-20 gap-4">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <img src="/logo.png" alt="EconHub Logo" className="h-12 w-12" />
+          <Link to="/" className="flex items-center gap-2.5 min-w-fit">
+            <img src="/logo.png" alt="EconHub Logo" className="h-9 w-9 rounded-xl" />
             <div>
-              <h1 className="text-foreground">EconHub</h1>
+              <h1 className="text-foreground text-lg font-semibold tracking-tight">EconHub</h1>
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-6">
-            <Link
-              to="/"
-              className={`transition-colors ${
-                isActive('/') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
-              }`}
-            >
-              Dashboard
-            </Link>
-            <Link
-              to="/courses"
-              className={`transition-colors ${
-                isActive('/courses') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
-              }`}
-            >
-              Courses
-            </Link>
-            
-            {/* AP Prep Dropdown */}
-            <div className="relative" ref={apPrepRef}>
-              <button
-                onClick={() => setApPrepOpen(!apPrepOpen)}
-                className={`flex items-center gap-1 transition-colors bg-transparent border-none p-0 font-normal ${
-                  isActive('/ap-macro') || isActive('/ap-micro') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
+          {/* Desktop Center Cluster: Navigation + Search */}
+          <div className="hidden lg:flex items-center justify-center gap-5">
+            <nav className="flex items-center justify-center gap-7">
+              <Link
+                to="/"
+                className={`text-sm font-medium transition-colors ${
+                  isActive('/') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                AP Prep
-                <ChevronDown className={`size-4 transition-transform ${apPrepOpen ? 'rotate-180' : ''}`} />
-              </button>
-              {apPrepOpen && (
-                <div className="absolute top-full left-0 mt-2 bg-card border border-border rounded-lg shadow-lg z-50 min-w-48 overflow-hidden">
-                  <Link
-                    to="/ap-macro"
-                    className={`flex items-center gap-3 px-4 py-3 transition-all ${
-                      isActive('/ap-macro') 
-                        ? 'bg-primary/10 text-primary border-l-2 border-primary' 
-                        : 'text-muted-foreground hover:bg-muted/50 hover:text-primary border-l-2 border-transparent'
-                    }`}
-                    onClick={() => setApPrepOpen(false)}
-                  >
-                    <TrendingUp className="size-4" />
-                    <div className="text-left">
-                      <div className="text-sm font-medium">AP Macro</div>
-                      {/* <div className="text-xs opacity-70">Macroeconomics</div> */}
-                    </div>
-                  </Link>
-                  <Link
-                    to="/ap-micro"
-                    className={`flex items-center gap-3 px-4 py-3 transition-all ${
-                      isActive('/ap-micro') 
-                        ? 'bg-primary/10 text-primary border-l-2 border-primary' 
-                        : 'text-muted-foreground hover:bg-muted/50 hover:text-primary border-l-2 border-transparent'
-                    }`}
-                    onClick={() => setApPrepOpen(false)}
-                  >
-                    <TrendingDown className="size-4" />
-                    <div className="text-left">
-                      <div className="text-sm font-medium">AP Micro</div>
-                      {/* <div className="text-xs opacity-70">Microeconomics</div> */}
-                    </div>
-                  </Link>
-                </div>
-              )}
-            </div>
+                Dashboard
+              </Link>
+              <Link
+                to="/courses"
+                className={`text-sm font-medium transition-colors ${
+                  isActive('/courses') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Courses
+              </Link>
+              
+              {/* AP Prep Dropdown */}
+              <div className="relative" ref={apPrepRef}>
+                <button
+                  onClick={() => setApPrepOpen(!apPrepOpen)}
+                  className={`flex items-center gap-1 text-sm font-medium transition-colors bg-transparent border-none p-0 ${
+                    isActive('/ap-macro') || isActive('/ap-micro') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  AP Prep
+                  <ChevronDown className={`size-4 transition-transform ${apPrepOpen ? 'rotate-180' : ''}`} />
+                </button>
+                {apPrepOpen && (
+                  <div className="absolute top-full left-0 mt-2 bg-card border border-border rounded-lg shadow-lg z-50 min-w-48 overflow-hidden">
+                    <Link
+                      to="/ap-macro"
+                      className={`flex items-center gap-3 px-4 py-3 transition-all ${
+                        isActive('/ap-macro') 
+                          ? 'bg-primary/10 text-primary border-l-2 border-primary' 
+                          : 'text-muted-foreground hover:bg-muted/50 hover:text-primary border-l-2 border-transparent'
+                      }`}
+                      onClick={() => setApPrepOpen(false)}
+                    >
+                      <TrendingUp className="size-4" />
+                      <div className="text-left">
+                        <div className="text-sm font-medium">AP Macro</div>
+                      </div>
+                    </Link>
+                    <Link
+                      to="/ap-micro"
+                      className={`flex items-center gap-3 px-4 py-3 transition-all ${
+                        isActive('/ap-micro') 
+                          ? 'bg-primary/10 text-primary border-l-2 border-primary' 
+                          : 'text-muted-foreground hover:bg-muted/50 hover:text-primary border-l-2 border-transparent'
+                      }`}
+                      onClick={() => setApPrepOpen(false)}
+                    >
+                      <TrendingDown className="size-4" />
+                      <div className="text-left">
+                        <div className="text-sm font-medium">AP Micro</div>
+                      </div>
+                    </Link>
+                  </div>
+                )}
+              </div>
 
-            <Link
-              to="/schedule"
-              className={`transition-colors ${
-                isActive('/schedule') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
-              }`}
-            >
-              Schedule
-            </Link>
-            <Link
-              to="/resources"
-              className={`transition-colors ${
-                isActive('/resources') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
-              }`}
-            >
-              Resources
-            </Link>
-            <Link
-              to="/community"
-              className={`transition-colors ${
-                isActive('/community') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
-              }`}
-            >
-              Community
-            </Link>
-          </nav>
+              <Link
+                to="/schedule"
+                className={`text-sm font-medium transition-colors ${
+                  isActive('/schedule') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Schedule
+              </Link>
+              <Link
+                to="/resources"
+                className={`text-sm font-medium transition-colors ${
+                  isActive('/resources') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Resources
+              </Link>
+              <Link
+                to="/community"
+                className={`text-sm font-medium transition-colors ${
+                  isActive('/community') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Community
+              </Link>
+            </nav>
 
-          {/* Right Actions */}
-          <div className="flex items-center gap-3">
-            {/* Search */}
-            <div className="relative hidden sm:block" ref={searchRef}>
+            <div className="relative" ref={searchRef}>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 size-4 text-muted-foreground" />
                 <input
@@ -265,7 +262,7 @@ export function Header() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => searchQuery.trim().length >= 2 && setShowSearchResults(true)}
-                  className="pl-10 pr-4 py-2 w-48 bg-muted/50 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors text-sm"
+                  className="pl-10 pr-4 py-2 w-44 bg-white/60 dark:bg-black/20 border border-border rounded-full focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors text-sm"
                 />
                 {searchQuery && (
                   <button
@@ -280,10 +277,9 @@ export function Header() {
                 )}
               </div>
 
-              {/* Search Results Dropdown */}
               {showSearchResults && searchResults.length > 0 && (
                 <div className="absolute top-full left-0 right-0 mt-2 bg-card border border-border rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto">
-                  {searchResults.map((result, index) => (
+                  {searchResults.map((result) => (
                     <Link
                       key={`${result.type}-${result.id}`}
                       to={result.url}
@@ -301,28 +297,26 @@ export function Header() {
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium text-foreground truncate">
-                          {result.title}
-                        </div>
-                        <div className="text-xs text-muted-foreground truncate">
-                          {result.description}
-                        </div>
-                        <div className="text-xs text-primary capitalize mt-1">
-                          {result.type}
-                        </div>
+                        <div className="text-sm font-medium text-foreground truncate">{result.title}</div>
+                        <div className="text-xs text-muted-foreground truncate">{result.description}</div>
+                        <div className="text-xs text-primary capitalize mt-1">{result.type}</div>
                       </div>
                     </Link>
                   ))}
                 </div>
               )}
             </div>
+          </div>
 
-            <button className="sm:hidden p-3 hover:bg-muted rounded-lg transition-colors flex items-center justify-center w-11 h-11">
+          {/* Right Actions */}
+          <div className="flex items-center justify-end gap-2">
+            <button className="lg:hidden p-2.5 hover:bg-muted/70 rounded-full transition-colors flex items-center justify-center w-10 h-10">
               <Search className="size-5 text-muted-foreground" />
             </button>
+
             <button
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="relative p-3 hover:bg-muted rounded-lg transition-colors flex items-center justify-center w-11 h-11"
+              className="relative p-2.5 hover:bg-muted/70 rounded-full transition-colors flex items-center justify-center w-10 h-10"
             >
               <Sun className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-5 text-muted-foreground rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
               <Moon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-5 text-muted-foreground rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
@@ -330,7 +324,7 @@ export function Header() {
             </button>
             <Dialog open={showNotifications} onOpenChange={setShowNotifications}>
               <DialogTrigger asChild>
-                <button className="p-3 hover:bg-muted rounded-lg transition-colors relative flex items-center justify-center w-11 h-11">
+                <button className="p-2.5 hover:bg-muted/70 rounded-full transition-colors relative flex items-center justify-center w-10 h-10">
                   <Bell className="size-5 text-muted-foreground" />
                   {recentActivities.some(activity => !activity.seen) && (
                     <span className="absolute top-1 right-1 size-2 bg-destructive rounded-full"></span>
@@ -445,18 +439,18 @@ export function Header() {
                 </div>
               </DialogContent>
             </Dialog>
-            <button className="p-3 hover:bg-muted rounded-lg transition-colors flex items-center justify-center w-11 h-11">
+            <button className="p-2.5 bg-white/60 dark:bg-black/20 border border-border rounded-full transition-colors flex items-center justify-center w-10 h-10">
               <User className="size-5 text-muted-foreground" />
             </button>
             <button
               onClick={handleLogout}
-              className="hidden md:flex p-3 hover:bg-destructive/10 rounded-lg transition-colors items-center justify-center w-11 h-11 group"
+              className="hidden lg:flex p-2.5 hover:bg-destructive/10 rounded-full transition-colors items-center justify-center w-10 h-10 group"
               title="Logout"
             >
               <LogOut className="size-5 text-muted-foreground group-hover:text-destructive" />
             </button>
             <button
-              className="md:hidden p-2 hover:bg-muted rounded-lg transition-colors flex items-center justify-center"
+              className="lg:hidden p-2 hover:bg-muted/70 rounded-full transition-colors flex items-center justify-center"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               <Menu className="size-5 text-muted-foreground" />
@@ -466,7 +460,7 @@ export function Header() {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-border">
+          <div className="md:hidden py-4">
             <nav className="flex flex-col gap-3">
               <Link
                 to="/"
