@@ -156,7 +156,7 @@ export function Header() {
         <div className="grid grid-cols-[auto_1fr_auto] items-center h-[4.5rem] md:h-20 gap-4">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2.5 min-w-fit">
-            <img src="/logo.png" alt="EconHub Logo" className="h-9 w-9 rounded-xl" />
+            <img src="/logo.png" alt="EconHub Logo" className="h-20 w-19 rounded-xl" />
             <div>
               <h1 className="text-foreground text-lg font-semibold tracking-tight">EconHub</h1>
             </div>
