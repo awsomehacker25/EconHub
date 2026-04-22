@@ -346,9 +346,9 @@ export function Header() {
                       const getActivityText = () => {
                         switch (activity.type) {
                           case 'quiz_completed':
-                            return t('activity.completed_quiz', { title: activity.lessonTitle ? ` - ${activity.lessonTitle}` : '' });
+                            return t('activity.completed_quiz', { title: activity.lessonTitle || '' });
                           case 'lesson_completed':
-                            return t('activity.completed_lesson', { title: activity.lessonTitle ? ` - ${activity.lessonTitle}` : '' });
+                            return t('activity.completed_lesson', { title: activity.lessonTitle || '' });
                           case 'course_completed':
                             return t('activity.completed_course');
                           case 'course_started':
