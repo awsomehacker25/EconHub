@@ -304,7 +304,15 @@ export default function MCQPractice({ questions, title, onComplete, onBack, show
         </div>
         
         <div className="flex items-center justify-between mt-2 text-sm text-muted-foreground">
-          <span>Answered: {answeredCount} | Marked: {markedForReview.size}</span>
+          <span>
+            Answered: {answeredCount}
+            {!showAnswersImmediately && (
+              <>
+                {' '}
+                | Marked: {markedForReview.size}
+              </>
+            )}
+          </span>
           <span>{Math.round(progress)}% Complete</span>
         </div>
       </div>

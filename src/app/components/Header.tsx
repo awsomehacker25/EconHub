@@ -15,6 +15,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from './ui/dialog';
+import TranslationFloating from './TranslationFloating.tsx';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -27,6 +29,7 @@ export function Header() {
   const [showSearchResults, setShowSearchResults] = useState(false);
   const { theme, setTheme } = useTheme();
   const { user, logout } = useAuth();
+  const { lang, setLang, t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const apPrepRef = useRef<HTMLDivElement>(null);
@@ -150,6 +153,7 @@ export function Header() {
   };
 
   return (
+    <>
     <header className="site-header-modern sticky top-0 z-50">
       <div className="site-header-glow" aria-hidden="true" />
       <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 relative">
@@ -171,7 +175,7 @@ export function Header() {
                   isActive('/') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                Dashboard
+                {t('nav.dashboard')}
               </Link>
               <Link
                 to="/courses"
@@ -179,7 +183,7 @@ export function Header() {
                   isActive('/courses') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                Courses
+                {t('nav.courses')}
               </Link>
               
               {/* AP Prep Dropdown */}
@@ -190,7 +194,7 @@ export function Header() {
                     isActive('/ap-macro') || isActive('/ap-micro') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  AP Prep
+                  {t('nav.ap_prep')}
                   <ChevronDown className={`size-4 transition-transform ${apPrepOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {apPrepOpen && (
@@ -206,7 +210,7 @@ export function Header() {
                     >
                       <TrendingUp className="size-4" />
                       <div className="text-left">
-                        <div className="text-sm font-medium">AP Macro</div>
+                        <div className="text-sm font-medium">{t('nav.ap_macro')}</div>
                       </div>
                     </Link>
                     <Link
@@ -220,7 +224,7 @@ export function Header() {
                     >
                       <TrendingDown className="size-4" />
                       <div className="text-left">
-                        <div className="text-sm font-medium">AP Micro</div>
+                        <div className="text-sm font-medium">{t('nav.ap_micro')}</div>
                       </div>
                     </Link>
                   </div>
@@ -233,7 +237,7 @@ export function Header() {
                   isActive('/schedule') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                Schedule
+                {t('nav.schedule')}
               </Link>
               <Link
                 to="/resources"
@@ -241,7 +245,7 @@ export function Header() {
                   isActive('/resources') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                Resources
+                {t('nav.resources')}
               </Link>
               <Link
                 to="/community"
@@ -249,7 +253,7 @@ export function Header() {
                   isActive('/community') ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                Community
+                {t('nav.community')}
               </Link>
             </nav>
 
@@ -258,7 +262,7 @@ export function Header() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 size-4 text-muted-foreground" />
                 <input
                   type="text"
-                  placeholder="Search..."
+                  placeholder={t('nav.search_placeholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => searchQuery.trim().length >= 2 && setShowSearchResults(true)}
@@ -331,9 +335,9 @@ export function Header() {
               </DialogTrigger>
               <DialogContent className="sm:max-w-[400px]">
                 <DialogHeader>
-                  <DialogTitle>Recent Activity</DialogTitle>
+                  <DialogTitle>{t('header.recent_activity')}</DialogTitle>
                   <DialogDescription>
-                    Your latest actions across the platform
+                    {t('header.latest_actions')}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-3 max-h-96 overflow-y-auto">
@@ -342,27 +346,27 @@ export function Header() {
                       const getActivityText = () => {
                         switch (activity.type) {
                           case 'quiz_completed':
-                            return `Completed quiz${activity.lessonTitle ? ` - ${activity.lessonTitle}` : ''}`;
+                            return t('activity.completed_quiz', { title: activity.lessonTitle ? ` - ${activity.lessonTitle}` : '' });
                           case 'lesson_completed':
-                            return `Completed lesson${activity.lessonTitle ? ` - ${activity.lessonTitle}` : ''}`;
+                            return t('activity.completed_lesson', { title: activity.lessonTitle ? ` - ${activity.lessonTitle}` : '' });
                           case 'course_completed':
-                            return 'Completed course';
+                            return t('activity.completed_course');
                           case 'course_started':
-                            return 'Started course';
+                            return t('activity.started_course');
                           case 'discussion_created':
-                            return `Created discussion: ${activity.discussionTitle}`;
+                            return t('activity.created_discussion', { title: activity.discussionTitle || '' });
                           case 'comment_created':
-                            return `Commented on: ${activity.discussionTitle}`;
+                            return t('activity.commented_on', { title: activity.discussionTitle || '' });
                           case 'discussion_liked':
-                            return `Liked discussion: ${activity.discussionTitle}`;
+                            return t('activity.liked_discussion', { title: activity.discussionTitle || '' });
                           case 'comment_liked':
-                            return `Liked comment in: ${activity.discussionTitle}`;
+                            return t('activity.liked_comment', { title: activity.discussionTitle || '' });
                           case 'resource_downloaded':
-                            return `Downloaded: ${activity.resourceTitle}`;
+                            return t('activity.downloaded', { title: activity.resourceTitle || '' });
                           case 'session_joined':
-                            return `Joined session: ${activity.sessionTitle}`;
+                            return t('activity.joined_session', { title: activity.sessionTitle || '' });
                           default:
-                            return 'Activity';
+                            return t('activity.activity');
                         }
                       };
 
@@ -388,35 +392,35 @@ export function Header() {
 
                         if (days === 0) {
                           // Today
-                          return `Today at ${formatTime(activityDate)}`;
+                          return t('time.today_at', { time: formatTime(activityDate) });
                         } else if (days === 1) {
                           // Yesterday
-                          return `Yesterday at ${formatTime(activityDate)}`;
+                          return t('time.yesterday_at', { time: formatTime(activityDate) });
                         } else if (days === -1) {
                           // Tomorrow
-                          return `Tomorrow at ${formatTime(activityDate)}`;
+                          return t('time.tomorrow_at', { time: formatTime(activityDate) });
                         } else if (days > 0) {
                           // Past
                           if (days < 7) {
-                            return `${days}d ago`;
+                            return t('time.days_ago', { n: days });
                           } else {
                             const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
                                               'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                             const month = monthNames[activityDate.getMonth()];
                             const day = activityDate.getDate();
-                            return `${month} ${day}`;
+                            return t('time.month_day_at', { month, day, time: formatTime(activityDate) });
                           }
                         } else {
                           // Future
                           const futureDays = Math.abs(days);
                           if (futureDays < 7) {
-                            return `In ${futureDays} days`;
+                            return t('time.in_days', { n: futureDays });
                           } else {
                             const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
                                               'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                             const month = monthNames[activityDate.getMonth()];
                             const day = activityDate.getDate();
-                            return `${month} ${day}`;
+                            return t('time.month_day_at', { month, day, time: formatTime(activityDate) });
                           }
                         }
                       };
@@ -431,12 +435,13 @@ export function Header() {
                   ) : (
                     <div className="text-center py-6">
                       <Bell className="size-8 text-muted-foreground mx-auto mb-2" />
-                      <p className="text-sm text-muted-foreground">No recent activity</p>
+                      <p className="text-sm text-muted-foreground">{t('header.no_recent')}</p>
                     </div>
                   )}
                 </div>
               </DialogContent>
             </Dialog>
+            {/* Language selector moved to floating modal (TranslationFloating) */}
             <button className="p-2.5 dark:bg-black/20 border border-border rounded-full transition-colors flex items-center justify-center w-10 h-10">
               <User className="size-5 text-muted-foreground" />
             </button>
@@ -467,7 +472,7 @@ export function Header() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Dashboard
+                {t('nav.dashboard')}
               </Link>
               <Link
                 to="/courses"
@@ -476,7 +481,7 @@ export function Header() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Courses
+                {t('nav.courses')}
               </Link>
               
               {/* Mobile AP Prep */}
@@ -487,7 +492,7 @@ export function Header() {
                     isActive('/ap-macro') || isActive('/ap-micro') ? 'text-primary' : 'text-muted-foreground hover:text-primary'
                   }`}
                 >
-                  AP Prep
+                  {t('nav.ap_prep')}
                   <ChevronDown className={`size-4 transition-transform ${mobileAPPrepOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {mobileAPPrepOpen && (
@@ -506,7 +511,7 @@ export function Header() {
                     >
                       <TrendingUp className="size-4" />
                       <div>
-                        <div className="text-sm font-medium">AP Macro</div>
+                        <div className="text-sm font-medium">{t('nav.ap_macro')}</div>
                         {/* <div className="text-xs opacity-70">Macroeconomics</div> */}
                       </div>
                     </Link>
@@ -524,7 +529,7 @@ export function Header() {
                     >
                       <TrendingDown className="size-4" />
                       <div>
-                        <div className="text-sm font-medium">AP Micro</div>
+                        <div className="text-sm font-medium">{t('nav.ap_micro')}</div>
                           {/* <div className="text-xs opacity-70">Microeconomics</div> */}
                       </div>
                     </Link>
@@ -539,7 +544,7 @@ export function Header() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Schedule
+                {t('nav.schedule')}
               </Link>
               <Link
                 to="/resources"
@@ -548,7 +553,7 @@ export function Header() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Resources
+                {t('nav.resources')}
               </Link>
               <Link
                 to="/community"
@@ -557,7 +562,7 @@ export function Header() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Community
+                {t('nav.community')}
               </Link>
               <button
                 onClick={() => {
@@ -567,12 +572,14 @@ export function Header() {
                 className="flex items-center gap-2 py-2 text-destructive hover:text-destructive/80 transition-colors text-left"
               >
                 <LogOut className="size-4" />
-                Logout
+                {t('nav.logout')}
               </button>
             </nav>
           </div>
         )}
       </div>
     </header>
+    <TranslationFloating />
+    </>
   );
 }

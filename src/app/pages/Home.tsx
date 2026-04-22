@@ -27,6 +27,7 @@ import {
   MessageCircle,
   Calendar
 } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function Home() {
   const { user: currentUser } = useAuth();
@@ -51,6 +52,7 @@ export default function Home() {
   const [resources, setResources] = useState<Resource[]>([]);
   const [allCourses, setAllCourses] = useState<Course[]>([]);
   const [allDiscussions, setAllDiscussions] = useState<any[]>([]);
+  const { t } = useLanguage();
   useEffect(() => {
     const loadStats = async () => {
       if (currentUser) {
@@ -141,24 +143,21 @@ export default function Home() {
         <section className="mb-12">
           <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl p-8 md:p-12 text-white">
             <div className="max-w-3xl">
-              <h1 className="text-3xl md:text-4xl mb-4">Welcome back, {(() => {
+              <h1 className="text-3xl md:text-4xl mb-4">{t('home.welcome_back', { name: (() => {
                 if (currentUser?.displayName) return currentUser.displayName;
                 if (currentUser?.email) {
                   const nameFromEmail = currentUser.email.split('@')[0];
                   return nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
                 }
                 return 'Student';
-              })()}!</h1>
-              <p className="text-blue-100 mb-6">
-                Continue your economics journey. Track your progress, access learning materials,
-                and master economic principles at your own pace.
-              </p>
+              })() })}</h1>
+              <p className="text-blue-100 mb-6">{t('home.continue_journey')}</p>
               <div className="flex flex-wrap gap-3">
                 <Link to="/courses" className="px-6 py-3 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors inline-block">
-                  Resume Learning
+                  {t('home.resume_learning')}
                 </Link>
                 <Link to="/schedule" className="px-6 py-3 bg-blue-700 text-white rounded-lg hover:bg-blue-600 transition-colors border border-blue-500 inline-block">
-                  View Schedule
+                  {t('home.view_schedule')}
                 </Link>
               </div>
             </div>
@@ -169,49 +168,49 @@ export default function Home() {
         <section className="mb-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
             <StatCard
-              title="Courses Enrolled"
+                title={t('home.stats.courses_enrolled')}
               value={stats.totalCourses.toString()}
-              change={`${stats.coursesInProgress} in progress`}
+                change={t('home.stats.in_progress', { count: stats.coursesInProgress })}
               changeType="positive"
               icon={<GraduationCap className="size-5" />}
               iconColor="bg-blue-50 text-blue-600"
             />
             <StatCard
-              title="Courses Completed"
+                title={t('home.stats.courses_completed')}
               value={stats.coursesCompleted.toString()}
-              change={`${stats.averageProgress}% avg progress`}
+                change={t('home.stats.avg_progress', { pct: stats.averageProgress })}
               changeType="positive"
               icon={<BookOpen className="size-5" />}
               iconColor="bg-green-50 text-green-600"
             />
             <StatCard
-              title="Quiz Average"
-              value={quizAverage > 0 ? `${quizAverage}%` : "0%"}
-              change={quizAverage > 0 ? "Latest scores" : "No quizzes taken"}
+                title={t('home.stats.quiz_average')}
+                value={quizAverage > 0 ? `${quizAverage}%` : '0%'}
+                change={quizAverage > 0 ? t('home.stats.latest_scores') : t('home.stats.no_quizzes')}
               changeType="positive"
               icon={<Target className="size-5" />}
               iconColor="bg-purple-50 text-purple-600"
             />
             <StatCard
-              title="Discussions"
+                title={t('home.stats.discussions')}
               value={stats.totalDiscussions.toString()}
-              change={`${stats.totalComments} comments`}
+                change={t('home.stats.comments', { count: stats.totalComments })}
               changeType="positive"
               icon={<MessageCircle className="size-5" />}
               iconColor="bg-indigo-50 text-indigo-600"
             />
             <StatCard
-              title="Resources"
+                title={t('home.stats.resources')}
               value={stats.totalResources.toString()}
-              change={`${stats.totalDownloads} downloads`}
+                change={t('home.stats.downloads', { count: stats.totalDownloads })}
               changeType="positive"
               icon={<FileText className="size-5" />}
               iconColor="bg-teal-50 text-teal-600"
             />
             <StatCard
-              title="Sessions"
+                title={t('home.stats.sessions')}
               value={stats.joinedSessions.toString()}
-              change={`${stats.upcomingSessions} upcoming`}
+                change={t('home.stats.upcoming', { count: stats.upcomingSessions })}
               changeType="positive"
               icon={<Calendar className="size-5" />}
               iconColor="bg-pink-50 text-pink-600"
@@ -221,7 +220,7 @@ export default function Home() {
 
         {/* Quick Actions */}
         <section className="mb-12">
-          <h2 className="mb-6 text-foreground">Quick Actions</h2>
+          <h2 className="mb-6 text-foreground">{t('home.quick_actions')}</h2>
           <QuickActions />
         </section>
 
@@ -229,14 +228,10 @@ export default function Home() {
         <section className="mb-12">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-foreground">Continue Learning</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Pick up where you left off
-              </p>
+              <h2 className="text-foreground">{t('home.continue_learning')}</h2>
+              <p className="text-sm text-muted-foreground mt-1">{t('home.pick_up')}</p>
             </div>
-            <Link to="/courses" className="text-sm text-primary hover:underline">
-              View All Courses
-            </Link>
+            <Link to="/courses" className="text-sm text-primary hover:underline">{t('home.view_all_courses')}</Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -262,13 +257,13 @@ export default function Home() {
             ) : (
               <div className="col-span-full text-center py-12">
                 <BookOpen className="size-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-foreground mb-2">No courses enrolled yet</h3>
-                <p className="text-muted-foreground mb-4">Start your learning journey by enrolling in a course.</p>
+                <h3 className="text-lg font-medium text-foreground mb-2">{t('home.no_courses')}</h3>
+                <p className="text-muted-foreground mb-4">{t('home.start_learning')}</p>
                 <Link 
                   to="/courses" 
                   className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
                 >
-                  Browse Courses
+                  {t('home.browse_courses')}
                 </Link>
               </div>
             )}
@@ -279,14 +274,10 @@ export default function Home() {
         <section className="mb-12">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-foreground">Study Resources</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Access study guides, notes, and supplementary materials
-              </p>
+              <h2 className="text-foreground">{t('home.study_resources')}</h2>
+              <p className="text-sm text-muted-foreground mt-1">{t('home.access_resources')}</p>
             </div>
-            <Link to="/resources" className="text-sm text-primary hover:underline">
-              Browse All Resources
-            </Link>
+            <Link to="/resources" className="text-sm text-primary hover:underline">{t('home.browse_resources')}</Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -374,14 +365,10 @@ export default function Home() {
         <section className="mb-12">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-foreground">AP Economics Hub</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Prepare for your AP Micro and Macro exams
-              </p>
+              <h2 className="text-foreground">{t('home.ap_hub')}</h2>
+              <p className="text-sm text-muted-foreground mt-1">{t('home.prepare_for_ap')}</p>
             </div>
-            <Link to="/ap-macro" className="text-sm text-primary hover:underline">
-              View All AP Prep
-            </Link>
+            <Link to="/ap-macro" className="text-sm text-primary hover:underline">{t('home.view_all_ap')}</Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -391,22 +378,17 @@ export default function Home() {
                   <Calculator className="size-6" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-foreground">AP Microeconomics</h3>
-                  <p className="text-sm text-muted-foreground">Comprehensive preparation covering supply and demand, market structures, consumer behavior, and production costs with real-world applications</p>
+                      <h3 className="font-semibold text-foreground">{t('nav.ap_micro')}</h3>
+                      <p className="text-sm text-muted-foreground">{t('home.ap_micro_description')}</p>
                 </div>
               </div>
               <div className="flex items-center justify-between mb-4">
                 <div className="text-sm text-muted-foreground">
-                  <span className="font-medium">6 lessons</span> • <span>1 practice exam</span>
+                  <span className="font-medium">{t('home.lessons', { count: 6 })}</span> • <span>{t('home.practice_exam', { count: 1 })}</span>
                 </div>
-                <div className="text-sm text-green-600 font-medium">Intermediate</div>
+                <div className="text-sm text-green-600 font-medium">{t('home.difficulty')}</div>
               </div>
-              <Link 
-                to="/ap-micro" 
-                className="w-full inline-flex items-center justify-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
-              >
-                Start AP Micro Prep
-              </Link>
+              <Link to="/ap-micro" className="w-full inline-flex items-center justify-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">{t('home.start_ap_micro')}</Link>
             </div>
 
             <div className="bg-card border border-border rounded-lg p-6 hover:shadow-md transition-all">
@@ -415,22 +397,17 @@ export default function Home() {
                   <TrendingUp className="size-6" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-foreground">AP Macroeconomics</h3>
-                  <p className="text-sm text-muted-foreground">In-depth study of national economies, fiscal and monetary policy, inflation, unemployment, and international trade dynamics</p>
+                        <h3 className="font-semibold text-foreground">{t('nav.ap_macro')}</h3>
+                          <p className="text-sm text-muted-foreground">{t('home.ap_macro_description')}</p>
                 </div>
               </div>
               <div className="flex items-center justify-between mb-4">
                 <div className="text-sm text-muted-foreground">
-                  <span className="font-medium">6 lessons</span> • <span>1 practice exam</span>
+                  <span className="font-medium">{t('home.lessons', { count: 6 })}</span> • <span>{t('home.practice_exam', { count: 1 })}</span>
                 </div>
-                <div className="text-sm text-green-600 font-medium">Intermediate</div>
+                <div className="text-sm text-green-600 font-medium">{t('home.difficulty')}</div>
               </div>
-              <Link 
-                to="/ap-macro" 
-                className="w-full inline-flex items-center justify-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
-              >
-                Start AP Macro Prep
-              </Link>
+              <Link to="/ap-macro" className="w-full inline-flex items-center justify-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">{t('home.start_ap_macro')}</Link>
             </div>
           </div>
         </section>
@@ -439,14 +416,10 @@ export default function Home() {
         <section className="mb-12">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-foreground">Community Discussions</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Join the conversation with fellow economics students
-              </p>
+              <h2 className="text-foreground">{t('home.community_discussions')}</h2>
+              <p className="text-sm text-muted-foreground mt-1">{t('home.join_conversation')}</p>
             </div>
-            <Link to="/community" className="text-sm text-primary hover:underline">
-              View All Discussions
-            </Link>
+            <Link to="/community" className="text-sm text-primary hover:underline">{t('home.view_all_discussions')}</Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -496,12 +469,10 @@ export default function Home() {
                       <MessageCircle className="size-5" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-semibold text-foreground mb-2">Welcome to the Community</h3>
-                      <p className="text-sm text-muted-foreground mb-3">
-                        Be the first to start a discussion and help fellow students learn economics.
-                      </p>
+                      <h3 className="font-semibold text-foreground mb-2">{t('home.welcome_to_community')}</h3>
+                      <p className="text-sm text-muted-foreground mb-3">{t('home.be_first_discussion')}</p>
                       <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                        <span>No discussions yet</span>
+                        <span>{t('home.no_discussions_yet')}</span>
                       </div>
                     </div>
                   </div>
@@ -512,12 +483,10 @@ export default function Home() {
                       <Users className="size-5" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-semibold text-foreground mb-2">Join Study Groups</h3>
-                      <p className="text-sm text-muted-foreground mb-3">
-                        Connect with other students for collaborative learning and study sessions.
-                      </p>
+                      <h3 className="font-semibold text-foreground mb-2">{t('home.join_study_groups')}</h3>
+                      <p className="text-sm text-muted-foreground mb-3">{t('home.connect_with_students')}</p>
                       <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                        <span>Coming soon</span>
+                        <span>{t('home.coming_soon')}</span>
                       </div>
                     </div>
                   </div>
@@ -529,7 +498,7 @@ export default function Home() {
 
         {/* Recent Activity */}
         <section className="mb-12">
-          <h2 className="mb-6 text-foreground">Recent Activity</h2>
+          <h2 className="mb-6 text-foreground">{t('home.recent_activity')}</h2>
           <div className="bg-card border border-border rounded-lg divide-y divide-border">
             {recentActivities.length > 0 ? (
               (() => {
@@ -574,29 +543,29 @@ export default function Home() {
                   const getActivityText = () => {
                     switch (activity.type) {
                       case 'lesson_and_quiz':
-                        return `Completed lesson & quiz - ${activity.lessonTitle}`;
+                        return t('activity.completed_lesson', { title: ` & quiz - ${activity.lessonTitle || ''}` });
                       case 'quiz_completed':
-                        return `Completed quiz${activity.lessonTitle ? ` - ${activity.lessonTitle}` : ''}`;
+                        return t('activity.completed_quiz', { title: activity.lessonTitle ? ` - ${activity.lessonTitle}` : '' });
                       case 'lesson_completed':
-                        return `Completed lesson${activity.lessonTitle ? ` - ${activity.lessonTitle}` : ''}`;
+                        return t('activity.completed_lesson', { title: activity.lessonTitle ? ` - ${activity.lessonTitle}` : '' });
                       case 'course_completed':
-                        return 'Completed course';
+                        return t('activity.completed_course');
                       case 'course_started':
-                        return 'Started course';
+                        return t('activity.started_course');
                       case 'discussion_created':
-                        return `Created discussion: ${activity.discussionTitle}`;
+                        return t('activity.created_discussion', { title: activity.discussionTitle || '' });
                       case 'comment_created':
-                        return `Commented on: ${activity.discussionTitle}`;
+                        return t('activity.commented_on', { title: activity.discussionTitle || '' });
                       case 'discussion_liked':
-                        return `Liked discussion: ${activity.discussionTitle}`;
+                        return t('activity.liked_discussion', { title: activity.discussionTitle || '' });
                       case 'comment_liked':
-                        return `Liked comment in: ${activity.discussionTitle}`;
+                        return t('activity.liked_comment', { title: activity.discussionTitle || '' });
                       case 'resource_downloaded':
-                        return `Downloaded: ${activity.resourceTitle}`;
+                        return t('activity.downloaded', { title: activity.resourceTitle || '' });
                       case 'session_joined':
-                        return `Joined session: ${activity.sessionTitle}`;
+                        return t('activity.joined_session', { title: activity.sessionTitle || '' });
                       default:
-                        return 'Activity';
+                        return t('activity.activity');
                     }
                   };
 
@@ -622,35 +591,35 @@ export default function Home() {
 
                     if (days === 0) {
                       // Today
-                      return `Today at ${formatTime(activityDate)}`;
+                      return t('time.today_at', { time: formatTime(activityDate) });
                     } else if (days === 1) {
                       // Yesterday
-                      return `Yesterday at ${formatTime(activityDate)}`;
+                      return t('time.yesterday_at', { time: formatTime(activityDate) });
                     } else if (days === -1) {
                       // Tomorrow
-                      return `Tomorrow at ${formatTime(activityDate)}`;
+                      return t('time.tomorrow_at', { time: formatTime(activityDate) });
                     } else if (days > 0) {
                       // Past
                       if (days < 7) {
-                        return `${days} days ago`;
+                        return t('time.days_ago', { n: days });
                       } else {
                         const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
                                           'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                         const month = monthNames[activityDate.getMonth()];
                         const day = activityDate.getDate();
-                        return `${month} ${day} at ${formatTime(activityDate)}`;
+                        return t('time.month_day_at', { month, day, time: formatTime(activityDate) });
                       }
                     } else {
                       // Future
                       const futureDays = Math.abs(days);
                       if (futureDays < 7) {
-                        return `In ${futureDays} days`;
+                        return t('time.in_days', { n: futureDays });
                       } else {
                         const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
                                           'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                         const month = monthNames[activityDate.getMonth()];
                         const day = activityDate.getDate();
-                        return `${month} ${day} at ${formatTime(activityDate)}`;
+                        return t('time.month_day_at', { month, day, time: formatTime(activityDate) });
                       }
                     }
                   };
@@ -676,8 +645,8 @@ export default function Home() {
             ) : (
               <div className="p-8 text-center">
                 <BookOpen className="size-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-foreground mb-2">No recent activity</h3>
-                <p className="text-muted-foreground">Start learning to see your activity here.</p>
+                <h3 className="text-lg font-medium text-foreground mb-2">{t('home.no_recent_activity')}</h3>
+                <p className="text-muted-foreground">{t('home.start_learning_activity')}</p>
               </div>
             )}
           </div>
@@ -689,41 +658,39 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
             <div>
-              <h4 className="mb-4 text-foreground">About EconHub</h4>
-              <p className="text-sm text-muted-foreground">
-                Your comprehensive platform for mastering economics through structured courses and collaborative learning.
-              </p>
+              <h4 className="mb-4 text-foreground">{t('home.about')}</h4>
+              <p className="text-sm text-muted-foreground">{t('home.continue_journey')}</p>
             </div>
             <div>
-              <h4 className="mb-4 text-foreground">Quick Links</h4>
+              <h4 className="mb-4 text-foreground">{t('home.quick_links')}</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link to="/courses" className="hover:text-primary transition-colors">Course Catalog</Link></li>
-                <li><Link to="/resources" className="hover:text-primary transition-colors">Study Resources</Link></li>
-                <li><Link to="/community" className="hover:text-primary transition-colors">Discussion Forums</Link></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Help Center</a></li>
+                <li><Link to="/courses" className="hover:text-primary transition-colors">{t('home.course_catalog')}</Link></li>
+                <li><Link to="/resources" className="hover:text-primary transition-colors">{t('home.study_resources_link')}</Link></li>
+                <li><Link to="/community" className="hover:text-primary transition-colors">{t('home.discussion_forums')}</Link></li>
+                <li><a href="#" className="hover:text-primary transition-colors">{t('home.help_center')}</a></li>
               </ul>
             </div>
             <div>
-              <h4 className="mb-4 text-foreground">Resources</h4>
+              <h4 className="mb-4 text-foreground">{t('home.resources_heading')}</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-primary transition-colors">Study Guides</a></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Practice Tests</a></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Video Tutorials</a></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Glossary</a></li>
+                <li><a href="#" className="hover:text-primary transition-colors">{t('home.study_guides')}</a></li>
+                <li><a href="#" className="hover:text-primary transition-colors">{t('home.practice_tests')}</a></li>
+                <li><a href="#" className="hover:text-primary transition-colors">{t('home.video_tutorials')}</a></li>
+                <li><a href="#" className="hover:text-primary transition-colors">{t('home.glossary')}</a></li>
               </ul>
             </div>
             <div>
-              <h4 className="mb-4 text-foreground">Support</h4>
+              <h4 className="mb-4 text-foreground">{t('home.support_heading')}</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-primary transition-colors">FAQ</a></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Contact Us</a></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Terms of Service</a></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
+                <li><a href="#" className="hover:text-primary transition-colors">{t('home.faq')}</a></li>
+                <li><a href="#" className="hover:text-primary transition-colors">{t('home.contact_us')}</a></li>
+                <li><a href="#" className="hover:text-primary transition-colors">{t('home.terms')}</a></li>
+                <li><a href="#" className="hover:text-primary transition-colors">{t('home.privacy')}</a></li>
               </ul>
             </div>
           </div>
           <div className="pt-6 border-t border-border text-center text-sm text-muted-foreground">
-            <p>© 2026 EconHub. All rights reserved. Built for economics students worldwide.</p>
+            <p>{t('home.copyright')}</p>
           </div>
         </div>
       </footer>
