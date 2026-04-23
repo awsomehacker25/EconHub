@@ -83,4 +83,4 @@ def econchat(req: QuestionRequest = Body(...)):
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("server.econchatbot:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("econchatbot:app", host="0.0.0.0", port=8000, reload=True)
