@@ -12,10 +12,12 @@ import AdminSeedResources from './pages/AdminSeedResources';
 import AdminSessions from './pages/AdminSessions';
 import AdminSeedSessions from './pages/AdminSeedSessions';
 import AdminSessionRequests from './pages/AdminSessionRequests';
+import AdminKPIs from './pages/AdminKPIs';
 import APMacro from './pages/APMacro';
 import APMicro from './pages/APMicro';
 import Schedule from './pages/Schedule';
 import ProtectedRoute from './components/ProtectedRoute';
+import AdminRoute from './components/AdminRoute';
 import Chatbot from './components/Chatbot/Chatbot';
 
 export default function App() {
@@ -23,13 +25,70 @@ export default function App() {
     <>
       <Routes>
       <Route path="/login" element={<Login />} />
-      <Route path="/admin/seed-courses" element={<AdminSeedCourses />} />
-      <Route path="/admin/courses" element={<AdminCourses />} />
-      <Route path="/admin/resources" element={<AdminResources />} />
-      <Route path="/admin/seed-resources" element={<AdminSeedResources />} />
-      <Route path="/admin/sessions" element={<AdminSessions />} />
-      <Route path="/admin/seed-sessions" element={<AdminSeedSessions />} />
-      <Route path="/admin/session-requests" element={<AdminSessionRequests />} />
+      <Route
+        path="/admin/seed-courses"
+        element={
+          <AdminRoute>
+            <AdminSeedCourses />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/kpis"
+        element={
+          <AdminRoute>
+            <AdminKPIs />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/courses"
+        element={
+          <AdminRoute>
+            <AdminCourses />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/resources"
+        element={
+          <AdminRoute>
+            <AdminResources />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/seed-resources"
+        element={
+          <AdminRoute>
+            <AdminSeedResources />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/sessions"
+        element={
+          <AdminRoute>
+            <AdminSessions />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/seed-sessions"
+        element={
+          <AdminRoute>
+            <AdminSeedSessions />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/session-requests"
+        element={
+          <AdminRoute>
+            <AdminSessionRequests />
+          </AdminRoute>
+        }
+      />
       <Route
         path="/"
         element={
