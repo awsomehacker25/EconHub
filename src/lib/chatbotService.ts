@@ -1,5 +1,5 @@
 export async function askQuestion(question: string): Promise<string> {
-  const resp = await fetch('http://localhost:8000/econchat', {
+  const resp = await fetch('https://econhub.onrender.com/econchat', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
